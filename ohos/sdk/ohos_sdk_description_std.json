@@ -80,16 +80,6 @@
     },
     {
         "install_dir": "toolchains",
-        "module_label": "//base/update/updater/services/diffpatch:diff",
-        "target_os": [
-            "linux",
-            "windows",
-            "darwin",
-            "linux_arm64"
-        ]
-    },
-    {
-        "install_dir": "toolchains",
         "module_label": "//third_party/libusb:libusb",
         "target_os": [
             "linux",
