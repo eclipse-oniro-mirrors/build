@@ -28,7 +28,7 @@ def copy_sdk_interface(source_root: str, project_path: str):
     source = os.path.join(source_root, INTERFACE_PATH)
     dest = os.path.join(source_root, project_path)
     if os.path.exists(dest) is False:
-        shutil.copytree(source, dest)
+        shutil.copytree(source, dest, ignore=shutil.ignore_patterns('.git'))
 
 
 def copy_api(source_root: str, project_path: str):
