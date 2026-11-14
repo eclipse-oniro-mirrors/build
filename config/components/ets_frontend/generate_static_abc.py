@@ -255,6 +255,8 @@ def add_optional_arguments(parser: argparse.ArgumentParser) -> None:
                       help="List of keys for custom paths")
     parser.add_argument("--paths-values", nargs="+", required=False,
                       help="List of values for custom paths. Each value corresponds to a key in --paths-keys")
+    parser.add_argument("--strict-mode", action="store_true",
+                      help="Only allow .ats files in the explicit compilation file list")
 
 
 def add_ui_arguments(parser: argparse.ArgumentParser) -> None:
@@ -400,6 +402,21 @@ def scan_directory_for_paths(directory: str) -> Dict[str, List[str]]:
             else:
                 paths[key] = [file_path]
     return paths
+
+
+def validate_strict_mode(args: argparse.Namespace) -> None:
+    """Reject non-ATS files in the explicit compilation file list."""
+    if not args.strict_mode or not args.files:
+        return
+    with open(args.files, "r", encoding="utf-8") as file_list:
+        source_files = [line.strip() for line in file_list if line.strip()]
+    invalid_sources = [path for path in source_files if not path.endswith(".ats")]
+    if invalid_sources:
+        formatted_sources = "\n".join(f"  {path}" for path in invalid_sources)
+        raise ConfigValidationError(
+            "strict_mode is enabled; only .ats files are accepted:\n"
+            f"{formatted_sources}"
+        )
 
 
 def build_config(args: argparse.Namespace) -> None:
@@ -557,6 +574,8 @@ def main() -> None:
     args = parse_arguments()
 
     try:
+        validate_strict_mode(args)
+
         if os.path.exists(args.cache_path):
             shutil.rmtree(args.cache_path)
         os.makedirs(args.cache_path, exist_ok=True)

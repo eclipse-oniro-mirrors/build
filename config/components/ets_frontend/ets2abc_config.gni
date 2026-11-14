@@ -242,6 +242,10 @@ template("generate_static_abc") {
       ui_enable,
     ]
 
+    if (defined(invoker.strict_mode) && invoker.strict_mode) {
+      args += [ "--strict-mode" ]
+    }
+
     if (ui_enable == "False") {
       args += [
         "--es2panda",
