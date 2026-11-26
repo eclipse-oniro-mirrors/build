@@ -96,11 +96,14 @@ class Ninja(BuildExecutorInterface):
         :raise OHOSException: when can't find the ninja excutable
         """
         if sys.platform == "linux" and platform.machine().lower() == "aarch64":
-            ninja_path = os.path.join(self.config.root_path, 'prebuilts/build-tools/{}-aarch64/bin/ninja'
-                .format(sys.platform))
+            platform_dir = '{}-aarch64'.format(sys.platform)
+        elif sys.platform == "darwin" and platform.machine().lower() == "arm64":
+            platform_dir = "darwin-arm"
         else:
-            ninja_path = os.path.join(self.config.root_path, 'prebuilts/build-tools/{}-x86/bin/ninja'
-                .format(sys.platform))
+            platform_dir = '{}-x86'.format(sys.platform)
+        if not os.path.exists(ninja_path) and platform_dir == "darwin-arm":
+            ninja_path = os.path.join(self.config.root_path,
+                    'prebuilts/build-tools/darwin-x86/bin/ninja')
         if os.path.exists(ninja_path):
             self.exec = ninja_path
         else:
