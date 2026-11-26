@@ -103,13 +103,14 @@ js或ets代码，ace编译后放置在assets/js/default目录下，stage模型�
    }
    ```
 
-3. 修改applications/standard/hap/ohos.build，示例如下：
+3. 修改applications/standard/hap/bundle.json，在component.build.sub_component中添加编译目标，示例如下：
    ```
    {
-     "subsystem": "applications",
-     "parts": {
-       "prebuilt_hap": {
-         "module_list": [
+     "component": {
+       "name": "prebuilt_hap",
+       "subsystem": "applications",
+       "build": {
+         "sub_component": [
            ...
            "//applications/standard/example:example"   # 添加编译目标
          ]
