@@ -321,33 +321,33 @@
                     "arm64": [
                         {
                             "unzip_dir": "${code_dir}/prebuilts/clang/ohos/linux-aarch64",
-                            "remote_url": "/openharmony/compiler/clang/15.0.4-02fbe8/linux_aarch64/clang_linux_aarch64-02fbe8-20260908.tar.gz",
-                            "rename_src": "${unzip_dir}/clang_linux_aarch64-02fbe8-20260908",
+                            "remote_url": "/openharmony/compiler/clang/15.0.4-b8a8c6/linux_aarch64/clang_linux_aarch64-b8a8c6-20261124.tar.gz",
+                            "rename_src": "${unzip_dir}/clang_linux_aarch64-b8a8c6-20261124",
                             "build_type": "src"
                         }
                     ],
                     "x86_64": [
                         {
                             "unzip_dir": "${code_dir}/prebuilts/clang/ohos/ohos-arm64",
-                            "remote_url": "/openharmony/compiler/clang/15.0.4-02fbe8/ohos_arm64/clang_ohos-arm64-02fbe8-20260908.tar.gz",
-                            "rename_src": "${unzip_dir}/clang_ohos-arm64-02fbe8-20260908",
+                            "remote_url": "/openharmony/compiler/clang/15.0.4-b8a8c6/ohos_arm64/clang_ohos-arm64-b8a8c6-20261124.tar.gz",
+                            "rename_src": "${unzip_dir}/clang_ohos-arm64-b8a8c6-20261124",
                             "build_type": "src"
                         },
                         {
                             "unzip_dir": "${code_dir}/prebuilts/clang/ohos/windows-x86_64",
-                            "remote_url": "/openharmony/compiler/clang/15.0.4-02fbe8/windows/clang_windows-x86_64-02fbe8-20260908.tar.gz",
-                            "rename_src": "${unzip_dir}/clang_windows-x86_64-02fbe8-20260908",
+                            "remote_url": "/openharmony/compiler/clang/15.0.4-b8a8c6/windows/clang_windows-x86_64-b8a8c6-20261124.tar.gz",
+                            "rename_src": "${unzip_dir}/clang_windows-x86_64-b8a8c6-20261124",
                             "build_type": "src"
                         },
                         {
                             "unzip_dir": "${code_dir}/prebuilts/clang/ohos/linux-x86_64",
-                            "remote_url": "/openharmony/compiler/clang/15.0.4-02fbe8/linux/clang_linux-x86_64-02fbe8-20260908.tar.gz",
-                            "rename_src": "${unzip_dir}/clang_linux-x86_64-02fbe8-20260908"
+                            "remote_url": "/openharmony/compiler/clang/15.0.4-b8a8c6/linux/clang_linux-x86_64-b8a8c6-20261124.tar.gz",
+                            "rename_src": "${unzip_dir}/clang_linux-x86_64-b8a8c6-20261124"
                         },
                         {
                             "unzip_dir": "${code_dir}/prebuilts/clang/ohos/linux-aarch64",
-                            "remote_url": "/openharmony/compiler/clang/15.0.4-02fbe8/linux_aarch64/clang_linux_aarch64-02fbe8-20260908.tar.gz",
-                            "rename_src": "${unzip_dir}/clang_linux_aarch64-02fbe8-20260908",
+                            "remote_url": "/openharmony/compiler/clang/15.0.4-b8a8c6/linux_aarch64/clang_linux_aarch64-b8a8c6-20261124.tar.gz",
+                            "rename_src": "${unzip_dir}/clang_linux_aarch64-b8a8c6-20261124",
                             "build_type": "src"
                         }
                     ]
@@ -356,15 +356,15 @@
                     "arm64": [
                         {
                             "unzip_dir": "${code_dir}/prebuilts/clang/ohos/darwin-arm64",
-                            "remote_url": "/openharmony/compiler/clang/15.0.4-02fbe8/darwin_arm64/clang_darwin-arm64-02fbe8-20260908.tar.gz",
-                            "rename_src": "${unzip_dir}/clang_darwin-arm64-02fbe8-20260908"
+                            "remote_url": "/openharmony/compiler/clang/15.0.4-b8a8c6/darwin_arm64/clang_darwin-arm64-b8a8c6-20261124.tar.gz",
+                            "rename_src": "${unzip_dir}/clang_darwin-arm64-b8a8c6-20261124"
                         }
                     ],
                     "x86_64": [
                         {
                             "unzip_dir": "${code_dir}/prebuilts/clang/ohos/darwin-x86_64",
-                            "remote_url": "/openharmony/compiler/clang/15.0.4-02fbe8/darwin_x86_64/clang_darwin-x86_64-02fbe8-20260908.tar.gz",
-                            "rename_src": "${unzip_dir}/clang_darwin-x86_64-02fbe8-20260908"
+                            "remote_url": "/openharmony/compiler/clang/15.0.4-b8a8c6/darwin_x86_64/clang_darwin-x86_64-b8a8c6-20261124.tar.gz",
+                            "rename_src": "${unzip_dir}/clang_darwin-x86_64-b8a8c6-20261124"
                         }
                     ]
                 }
@@ -392,32 +392,32 @@
                     "arm64": [
                         {
                             "unzip_dir": "${code_dir}/prebuilts/clang/ohos/linux-aarch64",
-                            "remote_url": "/openharmony/compiler/clang/15.0.4-02fbe8/linux_aarch64/libcxx-ndk_linux-aarch64-02fbe8-20260908.tar.gz",
-                            "rename_src": "${unzip_dir}/libcxx-ndk_linux-aarch64-02fbe8-20260908"
+                            "remote_url": "/openharmony/compiler/clang/15.0.4-b8a8c6/linux_aarch64/libcxx-ndk_linux-aarch64-b8a8c6-20261124.tar.gz",
+                            "rename_src": "${unzip_dir}/libcxx-ndk_linux-aarch64-b8a8c6-20261124"
                         }
                     ],
                     "x86_64": [
                         {
                             "unzip_dir": "${code_dir}/prebuilts/clang/ohos/ohos-arm64",
-                            "remote_url": "/openharmony/compiler/clang/15.0.4-02fbe8/ohos_arm64/libcxx_ndk_ohos-arm64-02fbe8-20260908.tar.gz",
-                            "rename_src": "${unzip_dir}/libcxx_ndk_ohos-arm64-02fbe8-20260908",
+                            "remote_url": "/openharmony/compiler/clang/15.0.4-b8a8c6/ohos_arm64/libcxx_ndk_ohos-arm64-b8a8c6-20261124.tar.gz",
+                            "rename_src": "${unzip_dir}/libcxx_ndk_ohos-arm64-b8a8c6-20261124",
                             "build_type": "src"
                         },
                         {
                             "unzip_dir": "${code_dir}/prebuilts/clang/ohos/windows-x86_64",
-                            "remote_url": "/openharmony/compiler/clang/15.0.4-02fbe8/windows/libcxx-ndk_windows-x86_64-02fbe8-20260908.tar.gz",
-                            "rename_src": "${unzip_dir}/libcxx-ndk_windows-x86_64-02fbe8-20260908",
+                            "remote_url": "/openharmony/compiler/clang/15.0.4-b8a8c6/windows/libcxx-ndk_windows-x86_64-b8a8c6-20261124.tar.gz",
+                            "rename_src": "${unzip_dir}/libcxx-ndk_windows-x86_64-b8a8c6-20261124",
                             "build_type": "src"
                         },
                         {
                             "unzip_dir": "${code_dir}/prebuilts/clang/ohos/linux-x86_64",
-                            "remote_url": "/openharmony/compiler/clang/15.0.4-02fbe8/linux/libcxx-ndk_linux-x86_64-02fbe8-20260908.tar.gz",
-                            "rename_src": "${unzip_dir}/libcxx-ndk_linux-x86_64-02fbe8-20260908"
+                            "remote_url": "/openharmony/compiler/clang/15.0.4-b8a8c6/linux/libcxx-ndk_linux-x86_64-b8a8c6-20261124.tar.gz",
+                            "rename_src": "${unzip_dir}/libcxx-ndk_linux-x86_64-b8a8c6-20261124"
                         },
                         {
                             "unzip_dir": "${code_dir}/prebuilts/clang/ohos/linux-aarch64",
-                            "remote_url": "/openharmony/compiler/clang/15.0.4-02fbe8/linux_aarch64/libcxx-ndk_linux-aarch64-02fbe8-20260908.tar.gz",
-                            "rename_src": "${unzip_dir}/libcxx-ndk_linux-aarch64-02fbe8-20260908"
+                            "remote_url": "/openharmony/compiler/clang/15.0.4-b8a8c6/linux_aarch64/libcxx-ndk_linux-aarch64-b8a8c6-20261124.tar.gz",
+                            "rename_src": "${unzip_dir}/libcxx-ndk_linux-aarch64-b8a8c6-20261124"
                         }
                     ]
                 },
@@ -425,15 +425,15 @@
                     "arm64": [
                         {
                             "unzip_dir": "${code_dir}/prebuilts/clang/ohos/darwin-arm64",
-                            "remote_url": "/openharmony/compiler/clang/15.0.4-02fbe8/darwin_arm64/libcxx-ndk_darwin-arm64-02fbe8-20260908.tar.gz",
-                            "rename_src": "${unzip_dir}/libcxx-ndk_darwin-arm64-02fbe8-20260908"
+                            "remote_url": "/openharmony/compiler/clang/15.0.4-b8a8c6/darwin_arm64/libcxx-ndk_darwin-arm64-b8a8c6-20261124.tar.gz",
+                            "rename_src": "${unzip_dir}/libcxx-ndk_darwin-arm64-b8a8c6-20261124"
                         }
                     ],
                     "x86_64": [
                         {
                             "unzip_dir": "${code_dir}/prebuilts/clang/ohos/darwin-x86_64",
-                            "remote_url": "/openharmony/compiler/clang/15.0.4-02fbe8/darwin_x86_64/libcxx-ndk_darwin-x86_64-02fbe8-20260908.tar.gz",
-                            "rename_src": "${unzip_dir}/libcxx-ndk_darwin-x86_64-02fbe8-20260908"
+                            "remote_url": "/openharmony/compiler/clang/15.0.4-b8a8c6/darwin_x86_64/libcxx-ndk_darwin-x86_64-b8a8c6-20261124.tar.gz",
+                            "rename_src": "${unzip_dir}/libcxx-ndk_darwin-x86_64-b8a8c6-20261124"
                         }
                     ]
                 }
