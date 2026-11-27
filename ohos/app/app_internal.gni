@@ -828,7 +828,7 @@ template("compile_app") {
         "${ohos_app_ark_compile_max_size}",
       ]
     }
-    if (hvigor_pool_max_size > 0)  {max
+    if (hvigor_pool_max_size > 0)  {
       args += [
         "--hvigor-pool-max-size",
         "${hvigor_pool_max_size}",
