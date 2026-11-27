@@ -101,6 +101,8 @@ class Ninja(BuildExecutorInterface):
             platform_dir = "darwin-arm"
         else:
             platform_dir = '{}-x86'.format(sys.platform)
+        ninja_path = os.path.join(self.config.root_path, 'prebuilts/build-tools/{}/bin/ninja'
+                .format(platform_dir))
         if not os.path.exists(ninja_path) and platform_dir == "darwin-arm":
             ninja_path = os.path.join(self.config.root_path,
                     'prebuilts/build-tools/darwin-x86/bin/ninja')
