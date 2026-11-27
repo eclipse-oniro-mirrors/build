@@ -67,6 +67,11 @@ def parse_args(args):
     parser.add_argument('--product', help='set product value of hvigor cmd, default or others')
     parser.add_argument('--host-os', help='host os')
     parser.add_argument('--ohpm-path', help='ohpm path')
+    parser.add_argument('--ark-compile-max-size', type=int, default=0,
+                        help='max code size (in MB) allowed by ark compiler for ohos app, 0 means not set')
+    parser.add_argument('--hvigor-pool-max-size', type=int, default=0,
+                        help='max size of hvigor worker pool, 0 means not set')
+
 
     options = parser.parse_args(args)
     return options
@@ -389,6 +394,12 @@ def build_hvigor_cmd(cwd: str, model_version: str, options, hash_val: str):
             target_out_dir = os.path.abspath(options.target_out_dir)
             output_dir = os.path.join(target_out_dir, options.target_app_dir)
             cmd.extend(['-c', f'properties.ohos.buildDir="{output_dir}"'])
+
+    if options.akr_compile_max_size:
+        cmd.extend(['-c', f'properties.ohos.arkCompile.maxSize={options.akr_compile_max_size}'])
+
+    if options.hvigor_pool_max_size:
+        cmd.extend(['-c', f'properties.hvigor.pool.maxSize={options.hvigor_pool_max_size}'])        
         
     cmd.extend(['--no-daemon'])
     if getattr(options, '_sdk_changed', False):

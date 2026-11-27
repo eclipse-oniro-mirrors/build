@@ -822,5 +822,16 @@ template("compile_app") {
     if (defined(without_syscap_json) && without_syscap_json) {
       args += [ "--strip-rpcid" ]
     }
+    if (ohos_app_ark_compile_max_size > 0)  {
+      args += [
+        "--ark-compile-max-size",
+        "${ohos_app_ark_compile_max_size}",
+      ]
+    }
+    if (hvigor_pool_max_size > 0)  {
+      args += [
+        "--hvigor-pool-max-size",
+        "${hvigor_pool_max_size}",
+      ]
   }
 }
