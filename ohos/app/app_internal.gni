@@ -833,5 +833,6 @@ template("compile_app") {
         "--hvigor-pool-max-size",
         "${hvigor_pool_max_size}",
       ]
+    }
   }
 }
