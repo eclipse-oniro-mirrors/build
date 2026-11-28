@@ -299,13 +299,6 @@ declare_args() {
   ohos_app_enable_ubsan = false
   ohos_app_enable_asan = false
   ohos_app_enable_tsan = false
-  # max code size (in MB) allowed by ark compiler for ohos app,
-  # 0 means not set (no -c properties.ohos.arkCompile.maxSize appended)
-  ohos_app_ark_compile_max_size = 0
-
-  # max size of hvigor worker pool,
-  # 0 means not set (no -c properties.hvigor.pool.maxSize appended)
-  hvigor_pool_max_size = 0
 }
 
 # enhance some optimizations
