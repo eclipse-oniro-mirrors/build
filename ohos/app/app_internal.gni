@@ -19,6 +19,16 @@ if (is_ohos) {
   import("//build/config/ohos/abi.gni")
 }
 
+declare_args() {
+  # max code size (in MB) allowed by ark compiler for ohos app,
+  # 0 means not set (no -c properties.ohos.arkCompile.maxSize appended)
+  ohos_app_ark_compile_max_size = 0
+ 
+  # max size of hvigor worker pool,
+  # 0 means not set (no -c properties.hvigor.pool.maxSize appended)
+  hvigor_pool_max_size = 0
+}
+
 template("merge_profile") {
   forward_variables_from(invoker, [ "testonly" ])
   assert(defined(invoker.hap_profile),
@@ -821,6 +831,18 @@ template("compile_app") {
     }
     if (defined(without_syscap_json) && without_syscap_json) {
       args += [ "--strip-rpcid" ]
+    }
+    if (ohos_app_ark_compile_max_size > 0)  {
+      args += [
+        "--ark-compile-max-size",
+        "${ohos_app_ark_compile_max_size}",
+      ]
+    }
+    if (hvigor_pool_max_size > 0)  {
+      args += [
+        "--hvigor-pool-max-size",
+        "${hvigor_pool_max_size}",
+      ]
     }
   }
 }
