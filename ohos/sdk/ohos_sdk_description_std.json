@@ -1862,6 +1862,16 @@
         ]
     },
     {
+        "install_dir": "ets/static/build-tools/libarkts",
+	"module_label": "//developtools/ace_ets2bundle/ets1.2:ets2panda_libarkts",
+	"target_os": [
+	    "linux",
+	    "windows",
+            "darwin",
+            "linux_arm64"
+	]
+    },
+    {
         "install_dir": "ets/static/build-tools/ui-plugins/",
         "module_label": "//developtools/ace_ets2bundle/arkui-plugins:ui_plugin",
         "target_os": [
