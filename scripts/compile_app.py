@@ -395,8 +395,8 @@ def build_hvigor_cmd(cwd: str, model_version: str, options, hash_val: str):
             output_dir = os.path.join(target_out_dir, options.target_app_dir)
             cmd.extend(['-c', f'properties.ohos.buildDir="{output_dir}"'])
 
-    if options.akr_compile_max_size:
-        cmd.extend(['-c', f'properties.ohos.arkCompile.maxSize={options.akr_compile_max_size}'])
+    if options.ark_compile_max_size:
+        cmd.extend(['-c', f'properties.ohos.arkCompile.maxSize={options.ark_compile_max_size}'])
 
     if options.hvigor_pool_max_size:
         cmd.extend(['-c', f'properties.hvigor.pool.maxSize={options.hvigor_pool_max_size}'])        
