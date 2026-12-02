@@ -739,6 +739,11 @@
                             "unzip_dir": "${code_dir}/prebuilts/tool/command-line-tools/26.x",
                             "remote_url": "/harmonyos/compiler/hvigor/26.0.1.290/command-line-tools.tar",
                             "unzip_filename": "hvigor"
+                        },
+                        {
+                            "unzip_dir": "${code_dir}/prebuilts/tool/command-line-tools/26.x.static",
+                            "remote_url": "/harmonyos/compiler/hvigor/7.26.0-ohosTest-1201/hvigor.zip",
+                            "unzip_filename": "hvigor"
                         }
                     ]
                 }
