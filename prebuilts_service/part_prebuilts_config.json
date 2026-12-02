@@ -311,6 +311,8 @@
         "app"
     ],
     "mechbody_controller":[
-        "app"
+        "app",
+        "sdk",
+        "hvigor"
     ]
 }
