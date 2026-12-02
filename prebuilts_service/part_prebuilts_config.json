@@ -309,5 +309,8 @@
     ],
     "bluetooth":[
         "app"
+    ],
+    "mechbody_controller":[
+        "app"
     ]
 }
