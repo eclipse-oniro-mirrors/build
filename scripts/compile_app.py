@@ -21,6 +21,7 @@ import subprocess
 import shutil
 import json
 import json5
+import glob
 import uuid
 import zipfile
 import tempfile
@@ -37,6 +38,7 @@ def parse_args(args):
     build_utils.add_depfile_option(parser)
 
     parser.add_argument('--nodejs', help='nodejs path')
+    parser.add_argument('--root-dir', help='root path')
     parser.add_argument('--cwd', help='app project directory')
     parser.add_argument('--sdk-home', help='sdk home')
     parser.add_argument('--hvigor-home', help='hvigor home')
@@ -72,7 +74,6 @@ def parse_args(args):
                         help='max code size (in MB) allowed by ark compiler for ohos app, 0 means not set')
     parser.add_argument('--hvigor-pool-max-size', type=int, default=0,
                         help='max size of hvigor worker pool, 0 means not set')
-
 
     options = parser.parse_args(args)
     return options
@@ -282,7 +283,7 @@ def hvigor_write_log(cmd, cwd, env, hash_value):
     print(f"[0/0] [{hash_value}] Hvigor build end")
 
 
-def get_hvigor_home_from_config(model_version, config):
+def get_hvigor_home_from_config(options, model_version, config):
     if options.use_node and options.hvigor_home:
         return options.hvigor_home, options.nodejs
     parts = model_version.split('.')
@@ -310,7 +311,7 @@ def get_hvigor_home_from_config(model_version, config):
 
 
 def get_node_path(nodejs_home_config: str, options):
-    if nodejs_home_config == None:
+    if nodejs_home_config is None:
         return None
     host_os = options.host_os
     code_home = get_root_dir()
@@ -346,11 +347,18 @@ def build_hvigor_cmd(cwd: str, model_version: str, options, hash_val: str):
     with open(os.path.join(code_home, "build/scripts/app_config.json"), 'r') as file:
         config = json.load(file)
     if options.hvigor_home:
-        cmd.extend([f'{os.path.abspath(options.hvigor_home)}/bin/hvigorw'])
+        bin_hvigorw = os.path.join(os.path.abspath(options.hvigor_home), 'bin', 'hvigorw')
+        root_hvigorw = os.path.join(os.path.abspath(options.hvigor_home), 'hvigorw')
+        if os.path.exists(bin_hvigorw):
+            cmd.extend([bin_hvigorw])
+        elif os.path.exists(root_hvigorw):
+            cmd.extend([root_hvigorw])
+        else:
+            cmd.extend(['hvigorw'])
     elif model_version:
-        hvigor_home_config, node_home_config = get_hvigor_home_from_config(model_version, config)	
+        hvigor_home_config, node_home_config = get_hvigor_home_from_config(options, model_version, config)
         prebuilts_home = os.path.join(code_home, 'prebuilts')
-        if hvigor_home_config:	
+        if hvigor_home_config:
             hvigor_home = os.path.join(os.path.dirname(prebuilts_home), hvigor_home_config)
         else:
             hvigor_home = f"{prebuilts_home}/tool/command-line-tools"
@@ -463,11 +471,9 @@ def hvigor_build(cwd: str, options, hash_value: str, node_home: str):
     print(f"[0/0] [{hash_value}] Hvigor clean start")
     env = os.environ.copy()
     env['CI'] = 'true'
-
-    env['PATH'] = f"{os.path.dirname(os.path.abspath(node_home))}:{os.environ.get('PATH')}"	
+    env['PATH'] = f"{os.path.dirname(os.path.abspath(node_home))}:{os.environ.get('PATH')}"
     env['NODE_HOME'] = os.path.dirname(os.path.dirname(os.path.abspath(node_home)))
-    library_path = os.path.join(os.path.abspath(options.sdk_home), '20/ets/static/build-tools/ets2panda/lib/')
-    env['LD_LIBRARY_PATH'] = library_path
+    find_and_add_ets2panda_lib(options.sdk_home, env)
     set_sdk_path(cwd, model_version, options, env, node_home)
 
     hvigor_sync(cwd, model_version, env)
@@ -475,6 +481,32 @@ def hvigor_build(cwd: str, options, hash_value: str, node_home: str):
     print(f"[0/0] [{hash_value}] Hvigor build start")
     hvigor_write_log(cmd, cwd, env, hash_value)
     return cmd
+
+
+def find_and_add_ets2panda_lib(sdk_home, env):
+    ld_lib_path = env.get('LD_LIBRARY_PATH', '')
+    target_suffix = os.path.join('ets', 'static', 'build-tools', 'ets2panda', 'lib')
+
+    for path in ld_lib_path.split(':'):
+        if path.endswith(target_suffix):
+            print(f"[0/0] ets2panda/lib already in LD_LIBRARY_PATH: {path}")
+            return True
+    sdk_abs = os.path.abspath(sdk_home)
+    pattern = os.path.join(sdk_abs, '*', 'ets', 'static', 'build-tools', 'ets2panda', 'lib')
+
+    matches = glob.glob(pattern, recursive=False)
+    valid_dirs = [path for path in matches if os.path.isdir(path)]
+
+    if valid_dirs:
+        target_path = valid_dirs[0]
+        print(f"[0/0] Find ets2panda/lib dir: {target_path}")
+        new_ld_lib_path = f"{ld_lib_path}:{target_path}" if ld_lib_path else target_path
+        env['LD_LIBRARY_PATH'] = new_ld_lib_path
+        print(f"[0/0] Append {target_path} to LD_LIBRARY_PATH")
+        return True
+
+    print("[0/0] ets2panda/lib not found")
+    return False
 
 
 def strip_rpcid_from_haps(build_profile: str, cwd: str, options, hash_value: str):
@@ -562,7 +594,7 @@ def compile_project(options, cwd):
     if model_version:
         with open(os.path.join(code_home, "build/scripts/app_config.json"), 'r') as file:
             config = json.load(file)
-        hvigor_home_config, node_home_config = get_hvigor_home_from_config(model_version, config)
+        hvigor_home_config, node_home_config = get_hvigor_home_from_config(options, model_version, config)
         nodejs_home = (
             get_node_path(node_home_config, options)
             if node_home_config and not options.use_node
