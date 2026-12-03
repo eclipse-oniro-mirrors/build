@@ -24,6 +24,9 @@ group("make_images") {
       "//third_party/e2fsprogs:e2fsprogs_host_toolchain",
       "//third_party/f2fs-tools:f2fs-tools_host_toolchain",
     ]
+    if (erofs_enable) {
+      deps += [ "//third_party/erofs-utils-1.8.4:erofs-tools_host_toolchain" ]
+    }
     foreach(_platform, target_platform_list) {
       deps += [
         ":${_platform}_eng_chipset_image",
@@ -54,6 +57,9 @@ group("eng_system_image") {
       "//third_party/e2fsprogs:e2fsprogs_host_toolchain",
       "//third_party/f2fs-tools:f2fs-tools_host_toolchain",
     ]
+    if (erofs_enable) {
+      deps += [ "//third_party/erofs-utils-1.8.4:erofs-tools_host_toolchain" ]
+    }
   }
   foreach(_platform, target_platform_list) {
     deps += [ ":${_platform}_eng_system_image" ]
@@ -67,6 +73,9 @@ group("eng_chipset_image") {
       "//third_party/e2fsprogs:e2fsprogs_host_toolchain",
       "//third_party/f2fs-tools:f2fs-tools_host_toolchain",
     ]
+    if (erofs_enable) {
+      deps += [ "//third_party/erofs-utils-1.8.4:erofs-tools_host_toolchain" ]
+    }
   }
   foreach(_platform, target_platform_list) {
     deps += [ ":${_platform}_eng_chipset_image" ]
@@ -80,6 +89,9 @@ group("chip_prod_image") {
       "//third_party/e2fsprogs:e2fsprogs_host_toolchain",
       "//third_party/f2fs-tools:f2fs-tools_host_toolchain",
     ]
+    if (erofs_enable) {
+      deps += [ "//third_party/erofs-utils-1.8.4:erofs-tools_host_toolchain" ]
+    }
   }
   foreach(_platform, target_platform_list) {
     if (chip_product_list == []) {
@@ -99,6 +111,9 @@ group("sys_prod_image") {
       "//third_party/e2fsprogs:e2fsprogs_host_toolchain",
       "//third_party/f2fs-tools:f2fs-tools_host_toolchain",
     ]
+    if (erofs_enable) {
+      deps += [ "//third_party/erofs-utils-1.8.4:erofs-tools_host_toolchain" ]
+    }
   }
   foreach(_platform, target_platform_list) {
     deps += [ ":${_platform}_sys_prod_image" ]
@@ -112,6 +127,9 @@ group("system_image") {
       "//third_party/e2fsprogs:e2fsprogs_host_toolchain",
       "//third_party/f2fs-tools:f2fs-tools_host_toolchain",
     ]
+    if (erofs_enable) {
+      deps += [ "//third_party/erofs-utils-1.8.4:erofs-tools_host_toolchain" ]
+    }
   }
   foreach(_platform, target_platform_list) {
     deps += [ ":${_platform}_system_image" ]
@@ -125,6 +143,9 @@ group("userdata_image") {
       "//third_party/e2fsprogs:e2fsprogs_host_toolchain",
       "//third_party/f2fs-tools:f2fs-tools_host_toolchain",
     ]
+    if (erofs_enable) {
+      deps += [ "//third_party/erofs-utils-1.8.4:erofs-tools_host_toolchain" ]
+    }
   }
   foreach(_platform, target_platform_list) {
     deps += [ ":${_platform}_userdata_image" ]
@@ -138,6 +159,9 @@ group("vendor_image") {
       "//third_party/e2fsprogs:e2fsprogs_host_toolchain",
       "//third_party/f2fs-tools:f2fs-tools_host_toolchain",
     ]
+    if (erofs_enable) {
+      deps += [ "//third_party/erofs-utils-1.8.4:erofs-tools_host_toolchain" ]
+    }
   }
   foreach(_platform, target_platform_list) {
     deps += [ ":${_platform}_vendor_image" ]
@@ -151,6 +175,9 @@ group("ramdisk_image") {
       "//third_party/e2fsprogs:e2fsprogs_host_toolchain",
       "//third_party/f2fs-tools:f2fs-tools_host_toolchain",
     ]
+    if (erofs_enable) {
+      deps += [ "//third_party/erofs-utils-1.8.4:erofs-tools_host_toolchain" ]
+    }
   }
   foreach(_platform, target_platform_list) {
     if (enable_ramdisk) {
@@ -166,6 +193,9 @@ group("updater_ramdisk_image") {
       "//third_party/e2fsprogs:e2fsprogs_host_toolchain",
       "//third_party/f2fs-tools:f2fs-tools_host_toolchain",
     ]
+    if (erofs_enable) {
+      deps += [ "//third_party/erofs-utils-1.8.4:erofs-tools_host_toolchain" ]
+    }
   }
   foreach(_platform, target_platform_list) {
     deps += [ ":${_platform}_updater_ramdisk_image" ]
@@ -179,6 +209,9 @@ group("updater_image") {
       "//third_party/e2fsprogs:e2fsprogs_host_toolchain",
       "//third_party/f2fs-tools:f2fs-tools_host_toolchain",
     ]
+    if (erofs_enable) {
+      deps += [ "//third_party/erofs-utils-1.8.4:erofs-tools_host_toolchain" ]
+    }
   }
   foreach(_platform, target_platform_list) {
     deps += [ ":${_platform}_updater_ramdisk_image" ]
@@ -190,11 +223,19 @@ if (host_cpu == "arm64") {
     "//out/${device_name}/clang_arm64/thirdparty/e2fsprogs",
     "//out/${device_name}/clang_arm64/thirdparty/f2fs-tools",
   ]
+  if (erofs_enable) {
+    build_image_tools_path +=
+        [ "//out/${device_name}/clang_arm64/thirdparty/erofs-tools" ]
+  }
 } else {
   build_image_tools_path = [
     "//out/${device_name}/clang_x64/thirdparty/e2fsprogs",
     "//out/${device_name}/clang_x64/thirdparty/f2fs-tools",
   ]
+  if (erofs_enable) {
+    build_image_tools_path +=
+        [ "//out/${device_name}/clang_x64/thirdparty/erofs-tools" ]
+  }
 }
 
 build_image_tools_path += [
@@ -290,6 +331,14 @@ foreach(_platform, target_platform_list) {
           image_config_file = image_config_file_asan
         }
       }
+
+      # Select the same filesystem as the board's required-mount cmdline.
+      if (erofs_enable && (_image_name == "system" || _image_name == "vendor" ||
+                           _image_name == "sys_prod")) {
+        image_config_file =
+            "${base_path}/erofs_conf/${_image_name}_image_conf.txt"
+        deps += [ "//third_party/erofs-utils-1.8.4:erofs-tools_host_toolchain" ]
+      }
       device_image_config_file =
           "${product_output_dir}/imagesconf/${_image_name}_image_conf.txt"
       if (_image_name == "ramdisk" || _image_name == "updater_ramdisk") {
@@ -311,6 +360,10 @@ foreach(_platform, target_platform_list) {
         system_module_info_list,
         system_modules_list,
       ]
+      if (erofs_enable && (_image_name == "system" || _image_name == "vendor" ||
+                           _image_name == "sys_prod")) {
+        sources += [ "${base_dir}/mkeroimage.py" ]
+      }
       if (_image_name == "ramdisk" || _image_name == "updater_ramdisk") {
         # These programs run through PATH rather than Python imports, so the
         # automatic pydeps collection cannot discover them.
@@ -437,11 +490,19 @@ foreach(_platform, target_platform_list) {
         "$root_build_dir/clang_arm64/thirdparty/f2fs-tools",
         "$root_build_dir/clang_arm64/thirdparty/e2fsprogs",
       ]
+      if (erofs_enable) {
+        build_image_tool_path +=
+            [ "$root_build_dir/clang_arm64/thirdparty/erofs-tools" ]
+      }
     } else {
       build_image_tool_path = [
         "$root_build_dir/clang_x64/thirdparty/f2fs-tools",
         "$root_build_dir/clang_x64/thirdparty/e2fsprogs",
       ]
+      if (erofs_enable) {
+        build_image_tool_path +=
+            [ "$root_build_dir/clang_x64/thirdparty/erofs-tools" ]
+      }
     }
     build_image_tool_path += [ "//third_party/e2fsprogs/prebuilt/host/bin" ]
 
@@ -468,6 +529,9 @@ foreach(_platform, target_platform_list) {
         "//third_party/e2fsprogs:e2fsprogs_host_toolchain",
         "//third_party/f2fs-tools:f2fs-tools_host_toolchain",
       ]
+      if (erofs_enable) {
+        deps += [ "//third_party/erofs-utils-1.8.4:erofs-tools_host_toolchain" ]
+      }
     }
     outputs = [ "$root_out_dir/packages/phone/images/chip_ckm.img" ]
   }
