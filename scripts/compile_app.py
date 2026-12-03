@@ -66,6 +66,7 @@ def parse_args(args):
     parser.add_argument('--ohos-test-coverage', help='enable test coverage when compile hap', action='store_true')
     parser.add_argument('--product', help='set product value of hvigor cmd, default or others')
     parser.add_argument('--host-os', help='host os')
+    parser.add_argument('--use-node', help='use node with args', action='store_true')
     parser.add_argument('--ohpm-path', help='ohpm path')
     parser.add_argument('--ark-compile-max-size', type=int, default=0,
                         help='max code size (in MB) allowed by ark compiler for ohos app, 0 means not set')
@@ -282,6 +283,8 @@ def hvigor_write_log(cmd, cwd, env, hash_value):
 
 
 def get_hvigor_home_from_config(model_version, config):
+    if options.use_node and options.hvigor_home:
+        return options.hvigor_home, options.nodejs
     parts = model_version.split('.')
     major_version = parts[0]
     minor_version = parts[1] if len(parts) > 1 else None
@@ -301,6 +304,8 @@ def get_hvigor_home_from_config(model_version, config):
         else:
             config_hvigor_home = None
             config_nodejs_version = None
+    if options.use_node:
+        return config_hvigor_home, options.nodejs
     return config_hvigor_home, config_nodejs_version
 
 
@@ -558,7 +563,11 @@ def compile_project(options, cwd):
         with open(os.path.join(code_home, "build/scripts/app_config.json"), 'r') as file:
             config = json.load(file)
         hvigor_home_config, node_home_config = get_hvigor_home_from_config(model_version, config)
-        nodejs_home = get_node_path(node_home_config, options) if node_home_config else options.nodejs
+        nodejs_home = (
+            get_node_path(node_home_config, options)
+            if node_home_config and not options.use_node
+            else options.nodejs
+        )
     else:
         nodejs_home = options.nodejs
 

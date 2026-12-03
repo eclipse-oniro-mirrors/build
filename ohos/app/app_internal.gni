@@ -728,6 +728,11 @@ template("compile_app") {
       host_os,
     ]
 
+    if (defined(invoker.node_version) ||
+        (defined(invoker.nodejs_path) && invoker.nodejs_path != "")) {
+      args += [ "--use-node" ]
+    }
+
     if (defined(ohos_test_coverage) && ohos_test_coverage) {
       args += [ "--ohos-test-coverage" ]
     }
