@@ -62,8 +62,7 @@ mkdirat;all
 unlinkat;all
 symlinkat;all
 linkat;all
-renameat;arm
-renameat;arm64
+renameat;all
 statfs;arm64
 fstatfs;arm64
 truncate;all
@@ -152,9 +151,6 @@ rt_sigqueueinfo;all
 rt_sigreturn;all
 setpriority;all
 getpriority;all
-setresgid;arm64
-setgid;arm64
-setuid;arm64
 setresuid;arm64
 getresuid;arm64
 getresgid;arm64
@@ -164,7 +160,6 @@ getpgid;all
 getsid;all
 setsid;all
 getgroups;arm64
-setgroups;arm64
 uname;all
 getrlimit;arm64
 setrlimit;all
@@ -202,7 +197,6 @@ munmap;all
 mremap;all
 execve;all
 mmap;arm64
-mmap;riscv64
 fadvise64;arm64
 mprotect;all
 msync;all
@@ -277,14 +271,10 @@ geteuid32;arm
 getegid32;arm
 getgroups32;arm
 fchown32;arm
-setgroups32;arm
 setresuid32;arm
-setresgid32;arm
 getresuid32;arm
 getresgid32;arm
 chown32;arm
-setuid32;arm
-setgid32;arm
 fcntl64;arm
 sendfile64;arm
 epoll_create;arm
@@ -319,3 +309,4 @@ set_tls;arm
 
 @allowListWithArgs
 clone: if (arg0 & (CLONE_NEWNS | CLONE_NEWPID | CLONE_NEWNET | CLONE_NEWCGROUP | CLONE_NEWUTS | CLONE_NEWIPC | CLONE_NEWUSER)) == 0 ; return ALLOW; else return TRAP;all
+
