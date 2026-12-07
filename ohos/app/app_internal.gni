@@ -651,19 +651,11 @@ template("compile_app") {
     _nodejs = nodejs_path
   } else {
     if (host_os == "mac") {
-      nodejs_version = "v14.21.1"
-      _nodejs = "//prebuilts/build-tools/common/nodejs/node-${nodejs_version}-darwin-x64/bin/node"
+      _nodejs = "//prebuilts/build-tools/common/nodejs/node-${default_hvigor_nodejs_version}-darwin-x64/bin/node"
     } else if (host_os == "linux" && host_cpu == "arm64") {
-      nodejs_version = "v16.20.2"
-      _nodejs = "//prebuilts/build-tools/common/nodejs/node-${nodejs_version}-linux-aarch64/bin/node"
+      _nodejs = "//prebuilts/build-tools/common/nodejs/node-${default_hvigor_nodejs_version}-linux-aarch64/bin/node"
     } else {
-      if (defined(invoker.node_version)) {
-        node_version = invoker.node_version
-        _nodejs = "//prebuilts/build-tools/common/nodejs/node-${node_version}-${host_os}-x64/bin/node"
-      } else {
-        nodejs_version = "v14.21.1"
-        _nodejs = "//prebuilts/build-tools/common/nodejs/node-${nodejs_version}-${host_os}-x64/bin/node"
-      }
+      _nodejs = "//prebuilts/build-tools/common/nodejs/node-${default_hvigor_nodejs_version}-${host_os}-x64/bin/node"
     }
   }
 
