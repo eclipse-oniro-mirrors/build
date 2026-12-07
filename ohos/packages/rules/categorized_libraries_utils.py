@@ -38,7 +38,7 @@ def __get_relative_install_dir(categories):
             else:
                 is_chipsetsdk = True
         elif cat.startswith("passthrough"):
-            if cat.startswith("passthrought_indirect"):
+            if cat.startswith("passthrough_indirect"):
                 is_passthrough_indirect = True
             else:
                 is_passthrough = True
