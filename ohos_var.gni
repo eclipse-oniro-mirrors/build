@@ -52,6 +52,9 @@ declare_args() {
 
   # Whether to enable rcpc feature, introducing ldapr instruction for ARMv8.2+
   build_framework_enable_rcpc = false
+
+  # Whether to enable Startup Funcions Optimizations.
+  build_framework_startup_function_optimizations = false
 }
 
 declare_args() {

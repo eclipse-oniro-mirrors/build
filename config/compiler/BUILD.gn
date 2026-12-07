@@ -400,6 +400,15 @@ config("compiler") {
 
   if (use_icf) {
     ldflags += [ "-Wl,--icf=all" ]
+    if (is_ohos && is_clang && target_cpu == "arm64" && enhanced_opt &&
+        enable_enhanced_opt && build_framework_startup_function_optimizations) {
+      ldflags += [
+        "-Wl,-mllvm,-text-startup-function-sections",
+        "-Wl,-z,keep-text-section-prefix",
+        "-Wl,--cross-text-section-icf",
+        "-Wl,--optimize-cfi-check-placement",
+      ]
+    }
   }
 
   if (linux_use_bundled_binutils) {
