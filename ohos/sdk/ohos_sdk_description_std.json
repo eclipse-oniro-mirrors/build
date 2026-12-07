@@ -1246,8 +1246,7 @@
         "target_os": [
             "windows",
             "darwin",
-            "linux",
-            "linux_arm64"
+            "linux"
         ]
     },
     {
@@ -1264,8 +1263,7 @@
         "target_os": [
             "windows",
             "darwin",
-            "linux",
-            "linux_arm64"
+            "linux"
         ]
     },
     {
@@ -1283,8 +1281,7 @@
         "target_os": [
             "windows",
             "darwin",
-            "linux",
-            "linux_arm64"
+            "linux"
         ]
     },
     {
@@ -1293,8 +1290,7 @@
         "target_os": [
             "windows",
             "darwin",
-            "linux",
-            "linux_arm64"
+            "linux"
         ]
     },
     {
@@ -1303,8 +1299,7 @@
         "target_os": [
             "windows",
             "darwin",
-            "linux",
-            "linux_arm64"
+            "linux"
         ]
     },
     {
@@ -1321,8 +1316,7 @@
         "target_os": [
             "windows",
             "darwin",
-            "linux",
-            "linux_arm64"
+            "linux"
         ]
     },
     {
@@ -1331,8 +1325,7 @@
         "target_os": [
             "windows",
             "darwin",
-            "linux",
-            "linux_arm64"
+            "linux"
         ]
     },
     {
@@ -1341,8 +1334,7 @@
         "target_os": [
             "windows",
             "darwin",
-            "linux",
-            "linux_arm64"
+            "linux"
         ]
     },
     {
@@ -1351,8 +1343,7 @@
         "target_os": [
             "windows",
             "darwin",
-            "linux",
-            "linux_arm64"
+            "linux"
         ]
     },
     {
@@ -1361,8 +1352,7 @@
         "target_os": [
             "windows",
             "darwin",
-            "linux",
-            "linux_arm64"
+            "linux"
         ]
     },
     {
@@ -1371,8 +1361,7 @@
         "target_os": [
             "windows",
             "darwin",
-            "linux",
-            "linux_arm64"
+            "linux"
         ]
     },
     {
@@ -1748,8 +1737,7 @@
         "module_label": "//commonlibrary/c_utils/base:utils",
         "target_os": [
             "windows",
-            "darwin",
-            "linux_arm64"
+            "darwin"
         ]
     },
     {
@@ -1758,8 +1746,7 @@
         "target_os": [
             "windows",
             "darwin",
-            "linux",
-            "linux_arm64"
+            "linux"
         ]
     },
     {
@@ -1768,8 +1755,7 @@
         "target_os": [
             "windows",
             "darwin",
-            "linux",
-            "linux_arm64"
+            "linux"
         ]
     },
     {
@@ -1897,8 +1883,7 @@
         "target_os": [
             "windows",
             "darwin",
-            "linux",
-            "linux_arm64"
+            "linux"
         ]
     },
     {
