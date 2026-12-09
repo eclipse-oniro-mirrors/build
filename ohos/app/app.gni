@@ -478,6 +478,9 @@ template("ohos_app") {
         not_needed(invoker, [ "publicity_file" ])
       }
     }
+    if (defined(invoker.node_version) && invoker.node_version != "") {
+      node_version = invoker.node_version
+    }
 
     product = "default"
     if (defined(invoker.product) && invoker.product != "") {
@@ -540,7 +543,7 @@ template("ohos_app") {
 
   if (defined(visibility) && visibility != []) {
     if (test_label_type != "") {
-       visibility += [ "${root_build_dir}/build_configs/*" ]
+      visibility += [ "${root_build_dir}/build_configs/*" ]
     }
   }
 
@@ -796,7 +799,7 @@ template("ohos_hap") {
 
   if (defined(visibility) && visibility != []) {
     if (test_label_type != "") {
-       visibility += [ "${root_build_dir}/build_configs/*" ]
+      visibility += [ "${root_build_dir}/build_configs/*" ]
     }
   }
 
@@ -829,7 +832,6 @@ template("ohos_hap") {
       } else {
         external_deps = [ "packing_tool:packing_tool_external" ]
       }
-
     }
     if (!_test_target && app_need_publicity) {
       if (install_enable) {

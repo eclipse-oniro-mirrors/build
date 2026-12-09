@@ -107,9 +107,8 @@ template("compile_resources") {
         ]
       }
       restool_path =
-          get_label_info(
-              "//developtools/global_resource_tool:restool($host_toolchain)",
-              "root_out_dir") + "/developtools/global_resource_tool/restool"
+          get_label_info("//developtools/global_resource_tool:restool($host_toolchain)",
+                         "root_out_dir") + "/developtools/global_resource_tool/restool"
     }
     _rebased_metadata = rebase_path(meta_data, root_build_dir)
     inputs = [
@@ -308,9 +307,7 @@ template("package_app") {
     if (defined(install_module_info)) {
       test_info = []
       if (_test_target) {
-        if (test_label_type != "" &&
-            string_replace(test_label_type, invoker.test_type, "") !=
-            test_label_type) {
+        if (test_label_type != "" && string_replace(test_label_type, invoker.test_type, "") != test_label_type) {
           test_info += [ install_module_info.module_def ]
         }
       }
@@ -341,9 +338,8 @@ template("package_app") {
             "ets_frontend:es2panda($host_toolchain)",
           ]
         }
-        _js2abc_js = get_label_info(
-                         "//arkcompiler/ets_frontend/es2panda:es2abc_js_file($host_toolchain)",
-                         "target_out_dir") + "/ts2abc.js"
+        _js2abc_js = get_label_info("//arkcompiler/ets_frontend/es2panda:es2abc_js_file($host_toolchain)",
+                                    "target_out_dir") + "/ts2abc.js"
       }
       args += [
         "--nodejs-path",
@@ -402,13 +398,11 @@ template("compile_js_assets") {
         }
         external_deps += [ "ace_ets2bundle:ets_loader_ark_hap" ]
         _ace_loader_home =
-            get_label_info(
-                "//developtools/ace_js2bundle:ace_loader_node_modules",
-                "target_out_dir") + "/ace_loader_ark"
+            get_label_info("//developtools/ace_js2bundle:ace_loader_node_modules",
+                           "target_out_dir") + "/ace_loader_ark"
         _ets_loader_home =
-            get_label_info(
-                "//developtools/ace_ets2bundle:ets_loader_node_modules",
-                "target_out_dir") + "/ets_loader_ark"
+            get_label_info("//developtools/ace_ets2bundle:ets_loader_node_modules",
+                           "target_out_dir") + "/ets_loader_ark"
       }
     } else {
       if (!defined(external_deps)) {
@@ -428,13 +422,11 @@ template("compile_js_assets") {
           external_deps += [ "ace_ets2bundle:ets_loader_ark_hap" ]
         }
         _ace_loader_home =
-            get_label_info(
-                "//developtools/ace_js2bundle:ace_loader_node_modules",
-                "target_out_dir") + "/ace_loader_ark"
+            get_label_info("//developtools/ace_js2bundle:ace_loader_node_modules",
+                           "target_out_dir") + "/ace_loader_ark"
         _ets_loader_home =
-            get_label_info(
-                "//developtools/ace_ets2bundle:ets_loader_node_modules",
-                "target_out_dir") + "/ets_loader_ark"
+            get_label_info("//developtools/ace_ets2bundle:ets_loader_node_modules",
+                           "target_out_dir") + "/ets_loader_ark"
       }
     }
 
@@ -636,9 +628,7 @@ template("app_sign") {
     if (defined(install_module_info)) {
       test_info = []
       if (_test_target) {
-        if (test_label_type != "" &&
-            string_replace(test_label_type, invoker.test_type, "") !=
-            test_label_type) {
+        if (test_label_type != "" && string_replace(test_label_type, invoker.test_type, "") != test_label_type) {
           test_info += [ install_module_info.module_def ]
         }
       }
@@ -654,6 +644,7 @@ template("compile_app") {
   forward_variables_from(invoker,
                          [
                            "testonly",
+                           "node_version",
                            "nodejs_path",
                          ])
   if (defined(nodejs_path) && nodejs_path != "") {
@@ -661,7 +652,7 @@ template("compile_app") {
   } else {
     if (host_os == "mac") {
       _nodejs = "//prebuilts/build-tools/common/nodejs/node-${default_hvigor_nodejs_version}-darwin-x64/bin/node"
-    } else if (host_os == "linux" && host_os == "arm64") {
+    } else if (host_os == "linux" && host_cpu == "arm64") {
       _nodejs = "//prebuilts/build-tools/common/nodejs/node-${default_hvigor_nodejs_version}-linux-aarch64/bin/node"
     } else {
       _nodejs = "//prebuilts/build-tools/common/nodejs/node-${default_hvigor_nodejs_version}-${host_os}-x64/bin/node"
@@ -712,6 +703,8 @@ template("compile_app") {
     args += [
       "--nodejs",
       rebase_path(_nodejs, root_build_dir),
+      "--root-dir",
+      rebase_path("//", root_build_dir),
       "--cwd",
       rebase_path(cwd, root_build_dir),
       "--build-profile",
@@ -727,6 +720,11 @@ template("compile_app") {
       "--host-os",
       host_os,
     ]
+
+    if (defined(invoker.node_version) ||
+        (defined(invoker.nodejs_path) && invoker.nodejs_path != "")) {
+      args += [ "--use-node" ]
+    }
 
     if (defined(ohos_test_coverage) && ohos_test_coverage) {
       args += [ "--ohos-test-coverage" ]
