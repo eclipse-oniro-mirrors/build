@@ -81,7 +81,7 @@ template("generate_module_info") {
     if (target_cpu == "arm64" || target_cpu == "x86_64" ||
         target_cpu == "loongarch64" || target_cpu == "riscv64") {
       module_type = "lib64"
-    } else if (target_cpu == "arm" || target_cpu == "x86") {
+    } else if (target_cpu == "arm" || target_cpu == "x86" || target_cpu == "riscv32") {
       module_type = "lib"
     } else if (target_cpu == "riscv64" || target_cpu == "mipsel") {
       module_type = "lib"
