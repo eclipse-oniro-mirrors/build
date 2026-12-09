@@ -11,6 +11,10 @@
     "path": "base/account",
     "name": "account"
   },
+  "multidevicecompatibility": {
+    "path":"foundation/multidevicecompatibility",
+    "name":"multidevicecompatibility"
+  },
   "distributeddatamgr": {
     "path": "foundation/distributeddatamgr",
     "name": "distributeddatamgr"
