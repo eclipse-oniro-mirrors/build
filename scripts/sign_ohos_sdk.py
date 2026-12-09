@@ -96,7 +96,7 @@ def sign_sdk(zipfile, sign_list, sign_results, ohos_sdk_dir, cert_path):
                 subprocess.call(cmd2)
         cmd3 = ['rm', zipfile]
         subprocess.call(cmd3)
-        cmd4 = ['zip', '-rq', zipfile, dir_name]
+        cmd4 = ['zip', '-rqy', zipfile, dir_name]
         subprocess.call(cmd4)
         cmd5 = ['rm', '-rf', dir_name]
         subprocess.call(cmd5)
