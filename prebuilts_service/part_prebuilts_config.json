@@ -97,7 +97,8 @@
     ],
     "imf":[
         "sdk",
-        "app"
+        "app",
+        "hvigor"
     ],
     "safwk":[
         "rust"
