@@ -97,7 +97,7 @@ elif [ "${FSTYPE}" = "ext4" ]; then
             EMMC_ROOTFS_SIZE=$3
         else
             if [[ "${ROOTFS_DIR}" = *"rootfs" ]]; then
-                EMMC_ROOTFS_SIZE=50
+                EMMC_ROOTFS_SIZE=100
             else
                 EMMC_ROOTFS_SIZE=50
             fi
@@ -106,7 +106,7 @@ elif [ "${FSTYPE}" = "ext4" ]; then
         dd if=/dev/zero of=${ROOTFS_IMG} bs=512 count=${COUNT_SIZE}
         ${EXT4_TOOL} ${ROOTFS_IMG}
         ${INSTALL_E2FSPROGS_SH} ${INSTALL_E2FSPROGS_GEN_PATH} ${INSTALL_E2FSPROGS_PATH}
-        ${EXT4_SH} ${ROOTFS_DIR} ${ROOTFS_IMG} ${CONFIG_PATH}
+        bash ${EXT4_SH} ${ROOTFS_DIR} ${ROOTFS_IMG} ${CONFIG_PATH}
     fi
 else
     echo "Unsupported fs type!" >&2
