@@ -78,7 +78,8 @@
     ],
     "usb_manager":[
         "app",
-        "sdk"
+        "sdk",
+        "hvigor"
     ],
     "hiprofiler":[
         "sdk",
