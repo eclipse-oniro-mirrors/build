@@ -50,6 +50,8 @@ template("ohos_prebuilt_seccomp") {
         "-I",
         rebase_path(
             "//kernel/linux/patches/${linux_kernel_version}/prebuilts/usr/include"),
+        "-include",
+        rebase_path("//third_party/musl/arch/arm/bits/syscall.h.in"),
         "-dD",
         "-E",
         "-Wall",
@@ -59,6 +61,8 @@ template("ohos_prebuilt_seccomp") {
         rebase_path(
             "//build/config/components/init/seccomp/gen_syscall_name_nrs.c"),
       ]
+
+      inputs = [ "//third_party/musl/arch/arm/bits/syscall.h.in" ]
 
       outputs = [ output_dir ]
     }
@@ -74,6 +78,8 @@ template("ohos_prebuilt_seccomp") {
         "-I",
         rebase_path(
             "//kernel/linux/patches/${linux_kernel_version}/prebuilts/usr/include"),
+        "-include",
+        rebase_path("//third_party/musl/arch/aarch64/bits/syscall.h.in"),
         "-dD",
         "-E",
         "-Wall",
@@ -83,6 +89,8 @@ template("ohos_prebuilt_seccomp") {
         rebase_path(
             "//build/config/components/init/seccomp/gen_syscall_name_nrs.c"),
       ]
+
+      inputs = [ "//third_party/musl/arch/aarch64/bits/syscall.h.in" ]
 
       outputs = [ output_dir ]
     }
@@ -97,6 +105,8 @@ template("ohos_prebuilt_seccomp") {
         "-I",
         rebase_path(
             "//kernel/linux/patches/${linux_kernel_version}/prebuilts/usr/include"),
+        "-include",
+        rebase_path("//third_party/musl/arch/riscv64/bits/syscall.h.in"),
         "-dD",
         "-E",
         "-Wall",
@@ -106,6 +116,8 @@ template("ohos_prebuilt_seccomp") {
         rebase_path(
             "//build/config/components/init/seccomp/gen_syscall_name_nrs.c"),
       ]
+      inputs = [ "//third_party/musl/arch/riscv64/bits/syscall.h.in" ]
+
       outputs = [ output_dir ]
     }
     action(_syscall_to_nr_x86_64_name) {
@@ -119,6 +131,8 @@ template("ohos_prebuilt_seccomp") {
         "-I",
         rebase_path(
             "//kernel/linux/patches/${linux_kernel_version}/prebuilts/usr/include"),
+        "-include",
+        rebase_path("//third_party/musl/arch/x86_64/bits/syscall.h.in"),
         "-dD",
         "-E",
         "-Wall",
@@ -128,6 +142,8 @@ template("ohos_prebuilt_seccomp") {
         rebase_path(
             "//build/config/components/init/seccomp/gen_syscall_name_nrs.c"),
       ]
+
+      inputs = [ "//third_party/musl/arch/x86_64/bits/syscall.h.in" ]
 
       outputs = [ output_dir ]
     }
