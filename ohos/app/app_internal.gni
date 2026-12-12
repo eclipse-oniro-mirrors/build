@@ -686,6 +686,7 @@ template("compile_app") {
                              "product",
                              "ohpm_path",
                              "without_syscap_json",
+                             "use_ats_sdk",
                            ])
     script = "//build/scripts/compile_app.py"
     outputs = [ unsigned_hap_path_list ]
@@ -796,6 +797,9 @@ template("compile_app") {
     if (defined(sdk_type_name) && sdk_type_name != []) {
       args += [ "--sdk-type-name" ]
       args += sdk_type_name
+    }
+    if (defined(use_ats_sdk) && use_ats_sdk) {
+      args += [ "--use-ats-sdk" ]
     }
     if (defined(build_modules) && build_modules != []) {
       args += [ "--build-modules" ]

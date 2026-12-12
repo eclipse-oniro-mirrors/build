@@ -531,6 +531,9 @@ template("ohos_app") {
     if (defined(invoker.build_level)) {
       build_level = invoker.build_level
     }
+    if (defined(invoker.use_ats_sdk) && invoker.use_ats_sdk) {
+      use_ats_sdk = invoker.use_ats_sdk
+    }
   }
   _hap_list = "${target_out_dir}/${target_name}/hap_list.json"
   if (defined(invoker.hap_list)) {
