@@ -187,7 +187,6 @@ def parse_args(args):
     parser.add_option('--app-profile', default=False,
                       help='path to packaged js assets')
     parser.add_option('--build-mode', help='debug mode or release mode')
-    
     parser.add_option('--sign_hap_py_path', help='sign_hap_py_path')
     parser.add_option('--sign_compatible_version', default='', help='limit compatible_Version')
 

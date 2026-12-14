@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# -*- coding: utf-8 -*-
 # Copyright (c) 2026 Huawei Device Co., Ltd.
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -65,7 +66,7 @@ def _input_paths(root):
             process.stdout.close()
             if process.wait():
                 errors.seek(0)
-                raise RuntimeError('Cannot capture SDK '+tool+': '+errors.read()[-2000:])
+                raise RuntimeError(f'Cannot capture SDK {tool}: {errors.read()[-2000:]}')
     # The deps log repeats popular headers for thousands of objects. Deduplicate
     # before any filesystem calls rather than stat every repeated dependency.
     for value in values:
@@ -179,14 +180,16 @@ def publish(root, api):
             else:
                 # Preserve the original layout for non-versioned root metadata.
                 shutil.copy2(path, linux/path.name)
-        native = stage/'native';native.mkdir(exist_ok=True)
+        native = stage/'native'
+        native.mkdir(exist_ok=True)
         for relative in ['sdk-native/os-irrelevant', 'sdk-native/os-specific/linux']:
             directory = root/'out/sdk'/relative
             if directory.is_dir():
                 shutil.copytree(directory, native, dirs_exist_ok=True, symlinks=True)
         package = native/'oh-uni-package.json'
         if package.is_file():
-            previewer = stage/'previewer';previewer.mkdir(exist_ok=True)
+            previewer = stage/'previewer'
+            previewer.mkdir(exist_ok=True)
             (previewer/package.name).write_text(package.read_text().replace('Native','Previewer').replace('native','previewer'))
         _preserve_unchanged_times(stage, target)
         backup = Path(temporary)/'previous'
