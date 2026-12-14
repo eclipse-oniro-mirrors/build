@@ -1,0 +1,136 @@
+# Copyright (c) 2023 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License..
+
+# hdi_small: HDI code generation for small/mini systems (passthrough C).
+#
+# This template does NOT use exec_script(); include_dirs are computed from
+# the caller-provided sub_path, and the code generation runs as a standard
+# action() at Ninja build time.
+#
+# Parameters:
+#   sources     : list of .idl files (required)
+#   language    : "c" or "cpp" (required)
+#   sub_path    : package sub-path relative to the IDL root, e.g. "audio/lite" (required)
+#   system      : "lite" (small) or "mini" (default "lite")
+#   mode        : "passthrough" (default)
+#   build_proxy : false = headers only, no proxy .so (default false)
+
+import("//build/ohos.gni")
+
+hdf_fwk_path = "//drivers/hdf_core/framework"
+
+template("hdi_small") {
+  assert(defined(invoker.sources), "sources must be set")
+  assert(defined(invoker.language), "language must be set")
+  assert(defined(invoker.sub_path), "sub_path must be set (e.g. \"audio/lite\")")
+
+  tmpl_name = target_name
+
+  system = "lite"
+  if (defined(invoker.system)) {
+    system = invoker.system
+  }
+
+  mode = "passthrough"
+  if (defined(invoker.mode)) {
+    mode = invoker.mode
+  }
+
+  language = "c"
+  if (defined(invoker.language)) {
+    language = invoker.language
+  }
+
+  sub_path = invoker.sub_path
+
+  # Gen include dirs: [gen_root, gen_root/sub_path]
+  # hdi-gen mirrors the source directory into gen; the adapter includes
+  # headers as "v1_0/xxx.h", so the include path is gen_root/sub_path.
+  gen_root = "$root_gen_dir/drivers/interface"
+  hdi_include_dirs = [
+    gen_root,
+    "$gen_root/$sub_path",
+  ]
+
+  # ---- config with include_dirs ----
+  idl_headers_config = "${tmpl_name}_idl_headers_config"
+  config("$idl_headers_config") {
+    if (system == "mini") {
+      include_dirs = [
+        "//drivers/hdf_core/adapter/khdf/liteos_m/osal/include",
+        "//drivers/hdf_core/interfaces/inner_api/osal/shared",
+        "//drivers/hdf_core/interfaces/inner_api/osal/uhdf",
+        "//drivers/hdf_core/interfaces/inner_api/utils",
+        "//drivers/hdf_core/interfaces/inner_api/host/shared",
+        "//drivers/hdf_core/interfaces/inner_api/host/uhdf",
+        "//drivers/hdf_core/interfaces/inner_api/core",
+      ]
+    } else {
+      include_dirs = [
+        "//drivers/hdf_core/interfaces/inner_api/osal/shared",
+        "//drivers/hdf_core/interfaces/inner_api/osal/uhdf",
+        "//drivers/hdf_core/interfaces/inner_api/utils",
+      ]
+    }
+    include_dirs += hdi_include_dirs
+  }
+
+  # ---- action: run hdi-gen at Ninja build time ----
+  action("${tmpl_name}_idl_gen") {
+    deps = [ "$hdf_fwk_path/tools/hdi-gen:build_hdi_gen" ]
+    script = "//build/config/components/hdi/build_lite_files_info.py"
+
+    inputs = invoker.sources
+    outputs = [ "$gen_root/${tmpl_name}_gen.stamp" ]
+
+    args = [
+      rebase_path(get_path_info("$hdf_fwk_path/tools/hdi-gen/",
+                                "out_dir") + "/hdi-gen"),
+      "--system",
+      system,
+      "--mode",
+      mode,
+      "--language",
+      language,
+      "-d",
+      rebase_path(gen_root),
+    ]
+
+    foreach(idl_file, invoker.sources) {
+      args += [ "-c" ]
+      args += [ rebase_path(idl_file) ]
+    }
+
+    root_fs_path = rebase_path("//drivers/interface")
+    args += [
+      "-r",
+      "ohos.hdi:$root_fs_path",
+    ]
+
+    args += [
+      "--stamp",
+      rebase_path(outputs[0]),
+    ]
+  }
+
+  # ---- headers group: exposes include_dirs to consumers ----
+  group("${tmpl_name}_idl_headers") {
+    public_configs = [ ":$idl_headers_config" ]
+    deps = [ ":${tmpl_name}_idl_gen" ]
+  }
+
+  # ---- idl_target group ----
+  group("${tmpl_name}_idl_target") {
+    deps = [ ":${tmpl_name}_idl_headers" ]
+  }
+}
