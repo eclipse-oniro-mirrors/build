@@ -41,12 +41,10 @@ if (host_toolchain == toolchain_mac) {
   idl_out_root = get_label_info("$idl_root:idl($toolchain_win)", "root_out_dir")
   idl_build_deps = [ "$idl_root:idl($toolchain_win)" ]
 } else if (host_toolchain == toolchain_ohos) {
-  idl_out_root =
-      get_label_info("$idl_root:idl($toolchain_ohos)", "root_out_dir")
+  idl_out_root = get_label_info("$idl_root:idl($toolchain_ohos)", "root_out_dir")
   idl_build_deps = [ "$idl_root:idl($toolchain_ohos)" ]
 } else {
-  idl_out_root =
-      get_label_info("$idl_root:idl($toolchain_linux)", "root_out_dir")
+  idl_out_root = get_label_info("$idl_root:idl($toolchain_linux)", "root_out_dir")
   idl_build_deps = [ "$idl_root:idl($toolchain_linux)" ]
 }
 
@@ -59,12 +57,11 @@ if (ohos_indep_compiler_enable) {
 }
 
 template("idl_gen_interface") {
-  not_needed(invoker,
-             [
-               "dst_file",
-               "client_version_script",
-               "server_version_script",
-             ])
+  not_needed(invoker, [
+    "dst_file",
+    "client_version_script",
+    "server_version_script",
+  ])
 
   # idl sources
   idl_list = []

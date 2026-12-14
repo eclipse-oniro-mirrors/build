@@ -595,7 +595,6 @@ class LoadBuildConfig(object):
             key: value for key, value in self._parts_module_list.items() if key in save_part}
         self._parts_deps = {
             key: value for key, value in self._parts_deps.items() if key in save_part}
-    
 
     def load_component_path_whitelist(self):
         def _parse(raw):
@@ -617,16 +616,21 @@ class LoadBuildConfig(object):
                     return _bde
             return {}
         return self._load_whitelist_file("component_compilation_whitelist.json", _parse)
-    
+
     def _load_whitelist_file(self, file_name, parser):
+        """Load a whitelist JSON file from out/products_ext/ with fallback to build/.
+
+        :param file_name: JSON file name to load.
+        :param parser: callable(raw_data) -> parsed result, called when file is read.
+        :return: parsed result, or empty dict if file not found.
+        """
         _file = os.path.join(self._source_root_dir,
-                            "out/products_ext", file_name)
+                             "out/products_ext", file_name)
         if not os.path.exists(_file):
             _file = os.path.join(self._source_root_dir, "build", file_name)
             if not os.path.exists(_file):
                 return {}
         return parser(read_json_file(_file))
-
 
     def _merge_build_config(self):
         _build_files = self._build_info.get('build_files')
@@ -679,6 +683,7 @@ class LoadBuildConfig(object):
                 parts_path_dict[_pname] = os.path.relpath(
                     os.path.dirname(_build_file), self._source_root_dir)
             parts_info.update(_curr_parts_info)
+
         subsystem_config = {}
         subsystem_config['subsystem'] = subsystem_name
         subsystem_config['parts'] = parts_info
@@ -711,14 +716,14 @@ def compare_subsystem_and_component(subsystem_name, components_name, subsystem_c
 
 def check_subsystem_and_component(parts_info_output_path, skip_partlist_check):
     config = Config()
-    parts_config_path = os.path.join(config.root_path, "out/preloader", config.product,
+    config_path = os.path.join(config.root_path, "out/preloader", config.product,
                                      "parts.json")
     part_subsystem_file = os.path.join(parts_info_output_path,
                                        "part_subsystem.json")
     part_subsystem_component_info = read_json_file(part_subsystem_file)
 
     subsystem_components_whitelist_file = os.path.join(config.root_path,
-                                                      "build/subsystem_components_whitelist.json")
+                                                       "build/subsystem_components_whitelist.json")
     subsystem_components_whitelist_info = read_json_file(subsystem_components_whitelist_file)
 
     compile_standard_whitelist_file = os.path.join(config.root_path, "out/preloader", config.product,
@@ -726,8 +731,8 @@ def check_subsystem_and_component(parts_info_output_path, skip_partlist_check):
     compile_standard_whitelist_info = read_json_file(compile_standard_whitelist_file)
     subsystem_components_list = compile_standard_whitelist_info.get("subsystem_components", [])
 
-    if os.path.isfile(parts_config_path):
-        parts_config_info = read_json_file(parts_config_path)
+    if os.path.isfile(config_path):
+        parts_config_info = read_json_file(config_path)
         parts_info = parts_config_info.get("parts")
 
         for subsystem_part in parts_info:
@@ -736,14 +741,12 @@ def check_subsystem_and_component(parts_info_output_path, skip_partlist_check):
             components_name = subsystem_part_list[1]
 
             if subsystem_name is None or components_name is None:
-                print("Warning: subsystem_name or components_name is empty, please check it in {}.".format(
-                    parts_config_path))
+                print(f"Warning: subsystem_name or components_name is empty, please check it in {config_path}.")
                 continue
             if not skip_partlist_check:
                 compare_subsystem_and_component(subsystem_name, components_name, subsystem_components_whitelist_info,
-                                                part_subsystem_component_info, parts_config_path,
+                                                part_subsystem_component_info, config_path,
                                                 subsystem_components_list)
-
 
 
 def _output_all_components_info(parts_config_dict, parts_info_output_path):
@@ -791,8 +794,7 @@ def _output_all_components_info(parts_config_dict, parts_info_output_path):
 
         components[name] = component
 
-    _component_file = os.path.join(parts_info_output_path,
-                                   "components.json")
+    _component_file = os.path.join(parts_info_output_path, "components.json")
     write_json_file(_component_file, components, check_changes=True)
 
 
@@ -825,21 +827,16 @@ def _output_parts_info(parts_config_dict,
 def process_other_parts(part_name, parts_config_dict, parts_info_output_path):
     if part_name in parts_config_dict:
         parts_info = parts_config_dict.get(part_name)
-        parts_info_file = os.path.join(parts_info_output_path,
-                                       part_name + ".json")
+        parts_info_file = os.path.join(parts_info_output_path, part_name + ".json")
         if part_name == 'hisysevent_config':
             check_changes = True
-            parts_info_file = os.path.join(parts_info_output_path,
-                                           'hisysevent_configs' + ".json")
+            parts_info_file = os.path.join(parts_info_output_path, "hisysevent_configs.json")
         else:
             check_changes = False
         if part_name == 'parts_inner_kits_info':
-            parts_info_file = os.path.join(parts_info_output_path,
-                                           'inner_kits_info' + ".json")
-        write_json_file(parts_info_file, parts_info,
-                        check_changes=check_changes)
-        LogUtil.hb_info("generate '{}' info to '{}'".format(part_name,
-                                                            parts_info_file), mode=Config.log_mode)
+            parts_info_file = os.path.join(parts_info_output_path, "inner_kits_info.json")
+        write_json_file(parts_info_file, parts_info, check_changes=check_changes)
+        LogUtil.hb_info("generate '{}' info to '{}'".format(part_name, parts_info_file), mode=Config.log_mode)
 
 
 def process_parts_modules_info(parts_config_dict, parts_info_output_path):
