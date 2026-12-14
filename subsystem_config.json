@@ -115,6 +115,10 @@
     "path": "base/theme",
     "name": "theme"
   },
+  "multidevicecompatibility": {
+    "path": "foundation/multidevicecompatibility",
+    "name": "multidevicecompatibility"
+  },
   "multimedia": {
     "path": "foundation/multimedia",
     "name": "multimedia"
