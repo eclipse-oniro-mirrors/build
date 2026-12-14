@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# -*- coding: utf-8 -*-
 # Copyright (c) 2026 Huawei Device Co., Ltd.
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -41,7 +42,7 @@ class ProductPaths:
         return os.path.join(self.root_path, 'toolchain/llvm-project/llvm_products')
 
 
-def products(config, read_json=read_json):
+def products(config, read_json_func=read_json):
     _ext_scan_path = os.path.join(config.root_path,
                                   'out/products_ext/vendor')
     if os.path.exists(_ext_scan_path):
@@ -53,7 +54,7 @@ def products(config, read_json=read_json):
                 p_config_path = os.path.join(company_path, product)
                 config_path = os.path.join(p_config_path, 'config.json')
                 if os.path.isfile(config_path):
-                    info = read_json(config_path)
+                    info = read_json_func(config_path)
                     product_name = info.get('product_name')
                     if info.get('product_path'):
                         product_path = os.path.join(
@@ -104,7 +105,7 @@ def products(config, read_json=read_json):
                 product_path = os.path.join(company_path, product)
                 config_path = os.path.join(product_path, 'config.json')
                 if os.path.isfile(config_path):
-                    info = read_json(config_path)
+                    info = read_json_func(config_path)
                     product_name = info.get('product_name')
                     if product_name is not None:
                         yield {
@@ -126,7 +127,7 @@ def products(config, read_json=read_json):
             product_name = item[0:-len('.json')
                                 ] if item.endswith('.json') else item
             config_path = os.path.join(bip_path, item)
-            info = read_json(config_path)
+            info = read_json_func(config_path)
             yield {
                 'company': 'built-in',
                 "name": product_name,
@@ -147,7 +148,7 @@ def products(config, read_json=read_json):
                 product_name = item[0:-len('.json')
                                     ] if item.endswith('.json') else item
                 config_path = os.path.join(bipl_path, item)
-                info = read_json(config_path)
+                info = read_json_func(config_path)
                 yield {
                     'company': 'built-in',
                     "name": product_name,

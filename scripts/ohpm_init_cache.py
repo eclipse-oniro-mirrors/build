@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# -*- coding: utf-8 -*-
 # Copyright (c) 2026 Huawei Device Co., Ltd.
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -223,7 +224,7 @@ def context(root, home, inventory, roots=None, tools=None):
                       'node_extra_ca_certs'}
     for key, value in os.environ.items():
         if key.lower() in file_variables and value:
-            configs['env-' + key.lower()] = Path(value)
+            configs[f'env-{key.lower()}'] = Path(value)
         if key.lower() == 'npm_config_prefix' and value:
             configs['prefix-npm'] = Path(value) / 'etc/npmrc'
     follow_configuration_references(configs, normalize)
@@ -254,7 +255,7 @@ def follow_configuration_references(configs, normalize):
                 raise ValueError('Unresolved npm configuration path')
             if key.strip().lower() == 'prefix':
                 candidate = candidate / 'etc/npmrc'
-            tag = 'referenced-' + normalize(str(candidate))
+            tag = f'referenced-{normalize(str(candidate))}'
             if tag in configs:
                 continue
             configs[tag] = candidate
@@ -342,7 +343,7 @@ def archive_payload(path, home, rows):
         for tag in sorted(rows):
             for name, row in sorted(rows[tag].items()):
                 path = home / LAYOUT[tag] / name
-                info = tarfile.TarInfo(tag + ('/' + name if name != '.' else ''))
+                info = tarfile.TarInfo(f'{tag}/{name}' if name != '.' else tag)
                 info.mode = row['mode']
                 info.mtime = 0
                 if row['kind'] == 'directory':
@@ -456,7 +457,7 @@ def restore(root, home):
         if not inside(destination.parent.resolve(), home.resolve()):
             return False
         if os.path.lexists(destination):
-            if inventory.tree(destination, 'existing/' + tag) != data['payload'][tag]:
+            if inventory.tree(destination, f'existing/{tag}') != data['payload'][tag]:
                 return False
         else:
             missing.append(tag)

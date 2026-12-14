@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# -*- coding: utf-8 -*-
 # Copyright (c) 2026 Huawei Device Co., Ltd.
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -57,7 +58,7 @@ def check_plans(build):
         plan = json.loads(path.read_text(encoding='utf-8'))
         state = Path(plan['state'])
         if plan.get('version') != 1 or state.is_absolute() or '..' in state.parts:
-            raise ValueError('Invalid optional input plan: ' + str(path))
+            raise ValueError(f'Invalid optional input plan: {path}')
         update_state(build / state, [build / name for name in plan['paths']])
 
 

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# -*- coding: utf-8 -*-
 # Copyright (c) 2026 Huawei Device Co., Ltd.
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -59,18 +60,18 @@ def product_feature(root, path):
     value = False
     if isinstance(features, dict):
         value = features.get(FEATURE, False)
-        if type(value) is not bool:
-            raise ValueError(FEATURE+' must be boolean in '+str(path))
+        if not isinstance(value, bool):
+            raise ValueError(f'{FEATURE} must be boolean in {path}')
         return value
     if not isinstance(features, list):
-        raise ValueError('build_framework features must be a list or mapping in '+str(path))
+        raise ValueError(f'build_framework features must be a list or mapping in {path}')
     for feature in features:
         if not isinstance(feature, str):
-            raise ValueError('Invalid build_framework feature in '+str(path))
+            raise ValueError(f'Invalid build_framework feature in {path}')
         name, separator, raw = feature.partition('=')
         if name.strip() == FEATURE:
             if not separator or raw.strip() not in ('true', 'false'):
-                raise ValueError(FEATURE+' requires true or false in '+str(path))
+                raise ValueError(f'{FEATURE} requires true or false in {path}')
             value = raw.strip() == 'true'
     return value
 
@@ -115,12 +116,13 @@ def _gn_override(arguments):
         if argument == '--gn-args':
             collecting = True
         elif argument.startswith('--gn-args='):
-            values.append(argument.partition('=')[2]); collecting = False
+            values.append(argument.partition('=')[2])
+            collecting = False
         elif argument.startswith('--'):
             collecting = False
         elif collecting:
             values.append(argument)
-    matches = re.findall(r'(?:^|\s)'+FEATURE+r'\s*=\s*([^\s]+)', ' '.join(values))
+    matches = re.findall(rf'(?:^|\s){FEATURE}\s*=\s*([^\s]+)', ' '.join(values))
     return matches
 
 
@@ -133,7 +135,8 @@ def resolve(root, arguments, check_fast=False):
     enabled = product_feature(root, info['config'])
     for override in _gn_override(arguments):
         if override not in ('true', 'false') or (override == 'true') != enabled:
-            raise ValueError(FEATURE+' must match the selected product configuration; configure its build_framework features')
+            raise ValueError(f'{FEATURE} must match the selected product configuration; '
+                             'configure its build_framework features')
     data = {'version': 1, 'enabled': enabled, 'feature': FEATURE,
             'product': info['name'], 'company': info['company'],
             'config': os.path.relpath(info['config'], root)}
@@ -148,7 +151,7 @@ def resolve(root, arguments, check_fast=False):
         args = root/data['build_dir']/'args.gn'
         if args.is_file():
             text = args.read_text()
-            match = re.search(r'^'+FEATURE+r'\s*=\s*(true|false)\s*$', text, re.M)
+            match = re.search(rf'^{FEATURE}\s*=\s*(true|false)\s*$', text, re.M)
             previous = bool(match and match[1] == 'true')
             owner = re.search(r'^product_name\s*=\s*"([^"\n]+)"', text, re.M)
             if owner and owner[1] != info['name']:

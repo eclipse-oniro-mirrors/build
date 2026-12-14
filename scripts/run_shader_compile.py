@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# -*- coding: utf-8 -*-
 # Copyright (c) 2026 Huawei Device Co., Ltd.
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -32,7 +33,7 @@ def dependency_report(path):
         values = report.get(name, [])
         if not isinstance(values, list) or any(
                 not isinstance(value, str) or not value for value in values):
-            raise ValueError('Invalid shader dependency report field: '+name)
+            raise ValueError(f'Invalid shader dependency report field: {name}')
     return report
 
 

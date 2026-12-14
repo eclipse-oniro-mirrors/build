@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# -*- coding: utf-8 -*-
 # Copyright (c) 2026 Huawei Device Co., Ltd.
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -101,7 +102,7 @@ def relative_exclusions(destination, values):
     for value in values:
         path = Path(os.path.abspath(value))
         if path == destination:
-            raise ValueError('A copy root cannot be preserved or discarded: ' + str(path))
+            raise ValueError(f'A copy root cannot be preserved or discarded: {path}')
         if destination in path.parents:
             result.append(path.relative_to(destination))
     return tuple(sorted(result))
@@ -113,7 +114,7 @@ def apply_payload_copy(source, destination, desired, existing, excluded, state_p
         if old is not None and old['kind'] != expected['kind']:
             target = destination if name == '.' else destination / name
             if old['kind'] == 'directory' and any(target.iterdir()):
-                raise RuntimeError('Conflicting output directory: ' + str(target))
+                raise RuntimeError(f'Conflicting output directory: {target}')
             remove(target)
     destination.parent.mkdir(parents=True, exist_ok=True)
     if desired['.']['kind'] != 'directory':
@@ -149,18 +150,18 @@ def make_copy_plans(pairs, preserve, caches):
         if (actual_source == actual_destination or actual_destination == Path('/')
                 or actual_source in actual_destination.parents
                 or actual_destination in actual_source.parents):
-            raise ValueError('Overlapping source and destination: ' + str(source))
+            raise ValueError(f'Overlapping source and destination: {source}')
         kept = relative_exclusions(destination, preserve)
         discarded = relative_exclusions(destination, caches)
         excluded = kept + discarded
         for relative in kept:
             candidate = source / relative
             if candidate.is_symlink() or candidate.exists():
-                raise ValueError('Source overlaps a preserved contribution: ' + str(candidate))
+                raise ValueError(f'Source overlaps a preserved contribution: {candidate}')
         desired = tree(source, excluded)
         for name, info in desired.items():
             if info['kind'] != 'directory' and any(within(value, Path(name)) for value in excluded):
-                raise ValueError('Copy input conflicts with another contribution: ' + str(source / name))
+                raise ValueError(f'Copy input conflicts with another contribution: {source / name}')
         rows[str(destination)] = {'source': str(source), 'entries': desired,
                                   'preserve': list(map(str, kept)), 'caches': list(map(str, discarded))}
         plans.append((source, destination, desired, kept, discarded))
@@ -224,12 +225,12 @@ def copy_outputs(pairs, state_path, stamp_path, depfile_path, preserve=(), cache
             changed = True
             repaired = True
         if tree(source, excluded) != desired:
-            raise RuntimeError('Copy source changed during publication: ' + str(source))
+            raise RuntimeError(f'Copy source changed during publication: {source}')
         for name, expected in desired.items():
             origin = source if name == '.' else source / name
             target = destination if name == '.' else destination / name
             if record(target) != expected:
-                raise RuntimeError('Copy output does not match input: ' + str(target))
+                raise RuntimeError(f'Copy output does not match input: {target}')
             if expected['kind'] == 'link':
                 dependencies.update(value for value in [str(origin.parent), str(target.parent)] if value not in declared)
             else:
@@ -351,7 +352,7 @@ def publish_state(source, destination):
         actual = {name: value for name, value in actual.items()
                   if name in row['entries'] or not any(within(path, Path(name)) for path in excluded)}
         if actual != row['entries']:
-            raise RuntimeError('Directory contribution changed after generation: ' + root)
+            raise RuntimeError(f'Directory contribution changed after generation: {root}')
     write_changed(destination, publication_content(data, destination))
 
 
