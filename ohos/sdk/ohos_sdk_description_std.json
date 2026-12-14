@@ -177,6 +177,26 @@
         ]
     },
     {
+        "install_dir": "toolchains",
+        "module_label": "//foundation/multimedia/image_framework/tools/image_transcoder:image_transcoder_shared",
+        "target_os": [
+            "windows",
+            "linux",
+            "darwin",
+            "linux_arm64"
+        ]
+    },
+    {
+        "install_dir": "toolchains",
+        "module_label": "//foundation/multimedia/image_framework/tools/image_transcoder:image_transcoder",
+        "target_os": [
+            "windows",
+            "linux",
+            "darwin",
+            "linux_arm64"
+        ]
+    },
+    {
         "install_dir": "js/api",
         "module_label": "//interface/sdk-js:ohos_declaration_common",
         "target_os": [
