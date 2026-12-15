@@ -104,16 +104,26 @@ template("lite_library") {
       }
     }
   } else {
+    # A lite module can be instantiated in both the device (default) toolchain
+    # and the host toolchain (e.g. a host-side tool or a host unittest depends
+    # on it), but the notice output path carries no toolchain namespace — both
+    # instances would emit the same NOTICE_FILES/rootfs/... rule and ninja
+    # aborts with "multiple rules generate". The rootfs notice of a module
+    # comes from its device-toolchain build, so skip notice collection for the
+    # host-toolchain copies.
+    _collect_notice = current_toolchain != host_toolchain
     notice_target_type = invoker.target_type
     if (notice_target_type == "shared_library" ||
         notice_target_type == "static_library" ||
         notice_target_type == "executable") {
-      _notice_target = "${target_name}__notice"
-      _main_target_name = target_name
-      generate_lite_notice(_notice_target) {
-        module_type = notice_target_type
-        module_name = _main_target_name
-        module_source_dir = get_label_info(":${_main_target_name}", "dir")
+      if (_collect_notice) {
+        _notice_target = "${target_name}__notice"
+        _main_target_name = target_name
+        generate_lite_notice(_notice_target) {
+          module_type = notice_target_type
+          module_name = _main_target_name
+          module_source_dir = get_label_info(":${_main_target_name}", "dir")
+        }
       }
     }
 
@@ -152,8 +162,10 @@ template("lite_library") {
         if (notice_target_type == "shared_library" ||
             notice_target_type == "static_library" ||
             notice_target_type == "executable") {
-          _notice_target = "${target_name}__notice"
-          deps += [ ":$_notice_target" ]
+          if (_collect_notice) {
+            _notice_target = "${target_name}__notice"
+            deps += [ ":$_notice_target" ]
+          }
         }
       }
     }
