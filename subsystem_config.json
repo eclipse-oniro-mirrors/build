@@ -250,5 +250,9 @@
   "soc_rk3588": {
     "path": "device/soc/rockchip/rk3588",
     "name": "soc_rk3588"
+  },
+  "soc_rk3568": {
+    "path": "device/soc/rockchip/rk3568",
+    "name": "soc_rk3568"
   }
 }
