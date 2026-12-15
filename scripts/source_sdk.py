@@ -180,7 +180,7 @@ def publish(root, api):
             else:
                 # Preserve the original layout for non-versioned root metadata.
                 shutil.copy2(path, linux/path.name)
-        native = stage/'native'
+        native = stage / 'native'
         native.mkdir(exist_ok=True)
         for relative in ['sdk-native/os-irrelevant', 'sdk-native/os-specific/linux']:
             directory = root/'out/sdk'/relative
@@ -188,7 +188,7 @@ def publish(root, api):
                 shutil.copytree(directory, native, dirs_exist_ok=True, symlinks=True)
         package = native/'oh-uni-package.json'
         if package.is_file():
-            previewer = stage/'previewer'
+            previewer = stage / 'previewer'
             previewer.mkdir(exist_ok=True)
             (previewer/package.name).write_text(package.read_text().replace('Native','Previewer').replace('native','previewer'))
         _preserve_unchanged_times(stage, target)
