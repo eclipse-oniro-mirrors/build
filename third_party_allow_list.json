@@ -92,5 +92,7 @@
 
     "c_utils",
     "init",
-    "distributed_notification_service"
+    "distributed_notification_service",
+
+    "erofs-tools"
 ]

@@ -67,6 +67,9 @@ def load_config(config_file: str) -> list:
     elif "cpio" in mk_configs:
         mkfs_tools = "mkcpioimage.py"
         fs_type = "cpio"
+    elif "erofs" in mk_configs:
+        mkfs_tools = "mkeroimage.py"
+        fs_type = "erofs"
     else:
         print("not support filesystem type!!")
         sys.exit(1)

@@ -169,6 +169,9 @@ declare_args() {
   # Enables EMMA Java code coverage. Instruments classes during build to
   # produce .ec files during runtime
   emma_coverage = false
+
+  # Build system, vendor and sys_prod as EROFS and enable the overlay module.
+  erofs_enable = false
 }
 
 declare_args() {
