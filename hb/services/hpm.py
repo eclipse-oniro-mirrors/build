@@ -22,6 +22,8 @@ import threading
 import subprocess
 import re
 import sys
+import json
+import tempfile
 from enum import Enum
 
 from containers.status import throw_exception
@@ -115,13 +117,103 @@ class Hpm(BuildFileGeneratorInterface):
         if self._check_skip_download():
             LogUtil.hb_info("Skip download binary dependencies")
             return
-        else:
-            self._pop_useless_flags()
-            LogUtil.hb_info("Tips: If you want to skip download binary dependencies, please use --skip-download")
-            hpm_build_cmd = [self.exec, "build"] + self._convert_flags()
-            variant = hpm_build_cmd[hpm_build_cmd.index("--variant") + 1]
-            logpath = os.path.join('out', variant, 'build.log')
-            self._run_hpm_cmd(hpm_build_cmd, log_path=logpath, max_try=3)
+        if self.flags_dict.get("local-binarys"):
+            self._download_missing_default_deps()
+            return
+        self._pop_useless_flags()
+        LogUtil.hb_info("Tips: If you want to skip download binary dependencies, please use --skip-download")
+        hpm_build_cmd = [self.exec, "build"] + self._convert_flags()
+        variant = hpm_build_cmd[hpm_build_cmd.index("--variant") + 1]
+        logpath = os.path.join('out', variant, 'build.log')
+        self._run_hpm_cmd(hpm_build_cmd, log_path=logpath, max_try=3)
+
+    @staticmethod
+    def _scan_package_components(package_path: str) -> set:
+        components = set()
+        if not package_path or not os.path.isdir(package_path):
+            return components
+        ignore_directories = {'innerapis', 'common', 'binarys'}
+        for root, dirs, files in os.walk(package_path):
+            dirs[:] = [d for d in dirs if d not in ignore_directories]
+            if 'bundle.json' not in files:
+                continue
+            try:
+                with open(os.path.join(root, 'bundle.json'), 'r') as f:
+                    bundle_json = json.load(f)
+            except Exception:
+                continue
+            component_name = bundle_json.get('component', {}).get('name')
+            if component_name:
+                components.add(component_name)
+        return components
+
+    def _get_cached_components(self, cache_path: str) -> set:
+        components = set()
+        deps_file = os.path.join(cache_path, 'dependences.json')
+        if not os.path.exists(deps_file):
+            return components
+        try:
+            with open(deps_file, 'r') as f:
+                dependences = json.load(f)
+        except Exception:
+            return components
+        for name, info in dependences.items():
+            install_path = info.get('installPath', '')
+            if not install_path:
+                continue
+            component_path = os.path.abspath(cache_path + install_path)
+            if os.path.exists(os.path.join(component_path, 'bundle.json')):
+                components.add(name)
+        return components
+
+    def _download_missing_default_deps(self):
+        local_binarys = self.flags_dict.get("local-binarys")
+        default_deps_path = self.flags_dict.get("defaultDeps")
+        if not local_binarys or not default_deps_path or not os.path.exists(default_deps_path):
+            LogUtil.hb_info("Skip download binary dependencies")
+            return
+        try:
+            with open(default_deps_path, 'r') as f:
+                default_deps = json.load(f)
+        except Exception:
+            LogUtil.hb_info("Skip download binary dependencies")
+            return
+        if not isinstance(default_deps, list):
+            LogUtil.hb_info("Skip download binary dependencies")
+            return
+        local_components = self._scan_package_components(local_binarys)
+        cache_path = os.path.join(os.path.expanduser("~"), ".hpm", ".hpmcache")
+        cached_components = self._get_cached_components(cache_path)
+        missing_components = []
+        for name in default_deps:
+            if name and name not in local_components and name not in cached_components \
+                    and name not in missing_components:
+                missing_components.append(name)
+        if not missing_components:
+            LogUtil.hb_info("Skip download binary dependencies")
+            return
+        LogUtil.hb_info(f"Download missing binary dependencies from remote: {', '.join(missing_components)}")
+        temp_file = tempfile.NamedTemporaryFile(mode='w', suffix='.json', delete=False)
+        try:
+            json.dump(missing_components, temp_file)
+            temp_file.close()
+            origin_flags = dict(self.flags_dict)
+            try:
+                self.flags_dict.pop("local-binarys", None)
+                self.flags_dict.pop("skip-download", None)
+                self.flags_dict.pop("fast-rebuild", None)
+                self.flags_dict["defaultDeps"] = temp_file.name
+                self.flags_dict["productComponents"] = temp_file.name
+                hpm_build_cmd = [self.exec, "build"] + self._convert_flags()
+                variant = self.flags_dict.get("variant", "standard")
+                logpath = os.path.join('out', variant, 'build.log')
+                self._run_hpm_cmd(hpm_build_cmd, log_path=logpath, max_try=3)
+            finally:
+                self.flags_dict.clear()
+                self.flags_dict.update(origin_flags)
+        finally:
+            if os.path.exists(temp_file.name):
+                os.remove(temp_file.name)
 
     @throw_exception
     def _execute_hpm_install_cmd(self, **kwargs):
@@ -249,8 +341,6 @@ class Hpm(BuildFileGeneratorInterface):
         if self.flags_dict.get("skip-download"):
             return True
         if self.flags_dict.get("fast-rebuild"):
-            return True
-        if self.flags_dict.get("local-binarys"):
             return True
         return False
     

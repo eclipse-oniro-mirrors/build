@@ -113,14 +113,8 @@ class IndepBuild(BuildFileGeneratorInterface):
         LogUtil.hb_info(f"create {binarys_path}")
         os.makedirs(binarys_path)
 
-        for item in os.listdir(local_binarys):
-            if item == "binarys":
-                continue
-            item_path = os.path.join(local_binarys, item)
-            if os.path.isdir(item_path):
-                os.symlink(item_path, os.path.join(binarys_path, item))
-            with os.fdopen(os.open(flag_path, os.O_WRONLY|os.O_CREAT|os.O_TRUNC, mode=0o640), "w"):
-                pass
+        with os.fdopen(os.open(flag_path, os.O_WRONLY|os.O_CREAT|os.O_TRUNC, mode=0o640), "w"):
+            pass
         
         ignore_directories = ['innerapis', 'common', 'binarys']
         for root, dirs, files in os.walk(local_binarys):
@@ -128,9 +122,38 @@ class IndepBuild(BuildFileGeneratorInterface):
             for file_name in files:
                 if file_name == "bundle.json":
                     self._update_dependences_dict(local_binarys, root, file_name, dependences_dict)
+        self._merge_cached_dependences(local_binarys, dependences_dict)
         LogUtil.hb_info(f"generating {dependences_json}")
         with os.fdopen(os.open(dependences_json, os.O_WRONLY|os.O_CREAT|os.O_TRUNC, mode=0o640), "w") as f:
             json.dump(dependences_dict, f, indent=4)
+
+    def _merge_cached_dependences(self, local_binarys: str, dependences_dict: dict):
+        cache_path = os.path.join(os.path.expanduser("~"), ".hpm", ".hpmcache")
+        if os.path.abspath(local_binarys) == os.path.abspath(cache_path):
+            return
+        deps_file = os.path.join(cache_path, "dependences.json")
+        if not os.path.exists(deps_file):
+            return
+        try:
+            with open(deps_file, 'r') as f:
+                cached_dependences = json.load(f)
+        except Exception:
+            return
+        if not isinstance(cached_dependences, dict):
+            return
+        for component_name, component_info in cached_dependences.items():
+            if component_name in dependences_dict or not isinstance(component_info, dict):
+                continue
+            install_path = component_info.get("installPath", "")
+            if not install_path:
+                continue
+            component_path = os.path.abspath(cache_path + install_path)
+            if not os.path.exists(os.path.join(component_path, "bundle.json")):
+                continue
+            merged_info = dict(component_info)
+            merged_info["cachePath"] = cache_path
+            dependences_dict[component_name] = merged_info
+            LogUtil.hb_info(f"use cached binary dependency {component_name} from {cache_path}")
     
     def _update_dependences_dict(self, local_binarys: str, root: str, file_name: str, dependences_dict: dict):
         bundle_json_path = os.path.join(root, file_name)

@@ -74,9 +74,14 @@ def _get_dependence_json(_path) -> dict:
     return _json
 
 
+def _get_dependency_path(hpm_cache_path, dependency):
+    base_path = dependency.get('cachePath', hpm_cache_path)
+    return os.path.abspath(base_path + dependency['installPath'])
+
+
 def _get_bundle_path(hpm_cache_path, dependences_json, part_name):
-    bundle_path = (hpm_cache_path +
-                   dependences_json[part_name]['installPath'] + os.sep + 'bundle.json')
+    bundle_path = (_get_dependency_path(hpm_cache_path, dependences_json[part_name]) +
+                   os.sep + 'bundle.json')
     return bundle_path
 
 
@@ -90,13 +95,14 @@ def _get_src_bundle_path(source_code_path):
 
 
 def _symlink_src2dest(src_dir, dest_dir):
-    if os.path.exists(dest_dir) and os.path.islink(dest_dir):
-        os.unlink(dest_dir)
-    if os.path.exists(dest_dir) and dest_dir != src_dir:
-        if os.path.isdir(dest_dir):
+    if os.path.lexists(dest_dir):
+        if os.path.islink(dest_dir):
+            os.unlink(dest_dir)
+        elif os.path.isdir(dest_dir) and dest_dir != src_dir:
             shutil.rmtree(dest_dir)
-        else:
+        elif os.path.isfile(dest_dir):
             os.remove(dest_dir)
+    os.makedirs(os.path.dirname(dest_dir), exist_ok=True)
     os.symlink(src_dir, dest_dir)
 
 
@@ -109,7 +115,7 @@ def _symlink_binarys(hpm_cache_path, bundle_json, dependences_json, part_name):
         except FileNotFoundError:
             pass
         os.makedirs(link_path, exist_ok=True)
-    real_path = hpm_cache_path + dependences_json[part_name]['installPath']
+    real_path = _get_dependency_path(hpm_cache_path, dependences_json[part_name])
     _symlink_src2dest(real_path, link_path)
 
 
@@ -126,16 +132,22 @@ def _get_target_cpu(code_path, variants):
 
 def _link_kernel_binarys(variants, hpm_cache_path, dependences_json, target_cpu):
     target_path = target_cpu + "-linux-ohos"
-    musl_real_path = hpm_cache_path + dependences_json["musl"]['installPath']
+    if "musl" not in dependences_json:
+        print("WARNING: musl not found in dependences, skip linking musl binarys")
+        return
+    musl_real_path = _get_dependency_path(hpm_cache_path, dependences_json["musl"])
     musl_include_link_path = os.path.join("out", variants, "obj/binarys/third_party/musl/usr/include", target_path)
     musl_lib_link_path = os.path.join("out", variants, "obj/binarys/third_party/musl/usr/lib", target_path)
-    os.makedirs(musl_include_link_path, exist_ok=True)
-    os.makedirs(musl_lib_link_path, exist_ok=True)
+    os.makedirs(os.path.dirname(musl_include_link_path), exist_ok=True)
+    os.makedirs(os.path.dirname(musl_lib_link_path), exist_ok=True)
 
     _symlink_src2dest(os.path.join(musl_real_path, 'innerapis', 'includes'), musl_include_link_path)
     _symlink_src2dest(os.path.join(musl_real_path, 'innerapis', 'libs'), musl_lib_link_path)
     
-    kernel_real_path = hpm_cache_path + dependences_json["linux"]['installPath']    
+    if "linux" not in dependences_json:
+        print("WARNING: linux not found in dependences, skip linking kernel binarys")
+        return
+    kernel_real_path = _get_dependency_path(hpm_cache_path, dependences_json["linux"])
     kernel_link_path = os.path.join("kernel", "linux")
     if not os.path.exists(kernel_link_path):
         os.makedirs(kernel_link_path)
@@ -148,7 +160,10 @@ def is_directory_empty(path):
 
 def _copy_test_binarys(test_check, variants, hpm_cache_path, dependences_json):
     if test_check != 0:
-        googletest_real_path = hpm_cache_path + dependences_json["googletest"]['installPath']
+        if "googletest" not in dependences_json:
+            print("WARNING: googletest not found in dependences, skip copying test binarys")
+            return
+        googletest_real_path = _get_dependency_path(hpm_cache_path, dependences_json["googletest"])
         googletest_link_path = os.path.join("out", variants, "obj/binarys/third_party/googletest")
         os.makedirs(googletest_link_path, exist_ok=True)
         if is_directory_empty(googletest_link_path):
@@ -265,14 +280,24 @@ def _components_info_handler(part_name_list, source_code_path: str, hpm_cache_pa
     components_json = _gen_components_info(components_json, utils.get_json(build_framework_bundle_path),
                                            "build_framework", src_build_name_list, _part_toolchain_map_dict)
 
-    # 处理其他组件
+    # 第一遍：先创建所有符号链接
     for part_name in part_name_list:
         if part_name and part_name not in src_bundle_path_dict:
             bundle_path = _get_bundle_path(hpm_cache_path, dependences_json, part_name)
             bundle_json = utils.get_json(bundle_path)
             _symlink_binarys(hpm_cache_path, bundle_json, dependences_json, part_name)
+
+    # 重新扫描工具链信息（符号链接已创建）
+    _part_toolchain_map_dict.clear()
+    _part_toolchain_map_dict.update(_get_all_have_toolchain_component(_get_toolchain_json(root_path), hpm_cache_path))
+
+    # 第二遍：生成组件信息
+    for part_name in part_name_list:
+        if part_name and part_name not in src_bundle_path_dict:
             if part_name == 'developer_test':
                 continue
+            bundle_path = _get_bundle_path(hpm_cache_path, dependences_json, part_name)
+            bundle_json = utils.get_json(bundle_path)
             components_json = _gen_components_info(components_json, bundle_json, part_name, src_build_name_list,
                                                    _part_toolchain_map_dict)
 
@@ -307,18 +332,27 @@ def _get_toolchain_json(_path):
 
 def _get_all_have_toolchain_component(toolchain_json, hpm_cache_path):
     _toolchain_list = toolchain_json.keys()
-    binarys_path = os.path.join(hpm_cache_path, 'binarys')
     _part_toolchain_map_dict = dict()
+    scan_paths = [
+        os.path.join(hpm_cache_path, 'binarys'),
+        os.path.join('binarys'),
+    ]
+    default_cache_path = os.path.join(os.path.expanduser("~"), ".hpm", ".hpmcache")
+    if os.path.abspath(hpm_cache_path) != os.path.abspath(default_cache_path):
+        scan_paths.append(os.path.join(default_cache_path, 'binarys'))
     for toolchain in _toolchain_list:
-        for root, dirs, files in os.walk(binarys_path, topdown=False, followlinks=True):
-            if toolchain in dirs:
-                _part_name = os.path.basename(root)
-                _part_toolchain_map_dict.update({
-                    _part_name: {
-                        'toolchain_key': toolchain,
-                        'toolchain_value': toolchain_json[toolchain]
-                    }
-                })
+        for binarys_path in scan_paths:
+            if not os.path.exists(binarys_path):
+                continue
+            for root, dirs, files in os.walk(binarys_path, topdown=False, followlinks=True):
+                if toolchain in dirs:
+                    _part_name = os.path.basename(root)
+                    _part_toolchain_map_dict.update({
+                        _part_name: {
+                            'toolchain_key': toolchain,
+                            'toolchain_value': toolchain_json[toolchain]
+                        }
+                    })
     return _part_toolchain_map_dict
 
 
