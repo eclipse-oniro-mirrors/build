@@ -296,7 +296,7 @@ def get_hvigor_home_from_config(options, model_version, config):
         config_nodejs_version = config[model_version].get("nodejs_version")
     else:
         if getattr(options, 'use_ats_sdk', False):
-            key = f"{major_version}.x_static"
+            key = f"{major_version}.x.static"
         else:
             key = f"{major_version}.x"
         if key in config:

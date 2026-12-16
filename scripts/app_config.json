@@ -22,10 +22,10 @@
             "hvigor_home": "prebuilts/tool/command-line-tools/26.x/hvigor"
         }
     },
-    "26.x_static": {
+    "26.x.static": {
         "default": {
             "nodejs_version": "18.20.1",
-            "hvigor_home": "prebuilts/tool/command-line-tools/26.x/hvigor_static"
+            "hvigor_home": "prebuilts/tool/command-line-tools/26.x.static/hvigor"
         }
     }
 }
