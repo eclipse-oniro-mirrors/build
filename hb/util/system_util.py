@@ -20,6 +20,7 @@ import os
 import re
 import subprocess
 import copy
+import time
 
 from datetime import datetime
 
@@ -144,7 +145,7 @@ class SystemUtil(metaclass=NoInstance):
     @staticmethod
     def get_current_time(time_type: str = 'default'):
         if time_type == 'timestamp':
-            return int(datetime.utcnow().timestamp() * 1000)
+            return int(time.time() * 1000)
         if time_type == 'datetime':
             return datetime.now().strftime('%Y-%m-%d %H:%M:%S')
         return datetime.now().replace(microsecond=0)
