@@ -64,6 +64,11 @@ if (target_cpu == "riscv64") {
   }
 } else {
   ohos_prebuilt_shared_library("ld-musl-arm.so.1") {
+    # ARM32 libc.so is installed as a symlink to this loader on RK3568.
+    if (product_name == "rk3568" && target_cpu == "arm") {
+      innerapi_tags = [ "llndk" ]
+    }
+
     deps = [ "//third_party/musl:soft_create_linker" ]
     if (musl_arch == "aarch64") {
       deps += [ "//third_party/musl:soft_create_linker_sp" ]
