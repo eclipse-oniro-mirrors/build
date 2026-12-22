@@ -77,11 +77,14 @@ post-build analysis, not the compiler's dependency tracking.
 Before the preloader, loader or GN can rewrite imported build metadata, the
 entry script first reads the product feature. Only enabled products check their
 actual output folder/incremental_workspace.json (see Product opt-in below).
-Every successful Ninja target build records source input digests, nanosecond
-timestamps, executable bits, tool identities, the original logical root and
-build time. This includes a first build without out/, the default `images`,
-explicit `make_all`, component targets and multiple targets. Generate-only,
-dry-run and failed builds do not publish a successful baseline.
+A successful Ninja target build publishes a baseline when it starts without
+one, or when it runs in s relocated or copied workspace directory, and records
+source input digests, nanosecond timestamps, executable bits, tool identities,
+the original logical root and build time. This includes a first build without
+out/, the default `images`, explicit `make_all`, component targets and multiple
+targets. Source edits in the same workspace directory and no-op or PR-triggered
+incremental builds keep the existing baseline and do not publish the next one.
+Generate-only, dry-run and failed builds do not publish a successful baseline.
 
 HB waits synchronously for baseline collection at the end of the successful
 build, after post-target OSKM/LSP, post-build work, monitoring and configuration

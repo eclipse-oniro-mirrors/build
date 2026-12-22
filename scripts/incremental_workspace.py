@@ -132,6 +132,15 @@ def instance_identity(root):
             'device': stat.st_dev, 'inode': stat.st_ino}
 
 
+def workspace_directory_changed(root, previous):
+    """Return True when the baseline belongs to another workspace"""
+    if previous.get('canonical_root') != str(root):
+        return True
+    origin = previous.get('origin_instance') or {}
+    stat = root.stat()
+    return origin.get('device') != stat.st_dev or origin.get('inode') != stat.st_ino
+
+
 def graph_identity(build):
     result = {}
     for name in ('build.ninja', 'build.ninja.d', 'toolchain.ninja', '.ninja_deps'):
@@ -426,6 +435,13 @@ def _finish_build(root, arguments):
     destination = root / MANIFEST
     target = request.build_target[0] if len(request.build_target) == 1 else request.build_target
     previous = read_build_baseline(root)
+    if previous is not None and not workspace_directory_changed(root, previous):
+        # An incremental build keeps the existing baseline and does not publish
+        # the next one. A build without a baseline, or one whose workspace
+        # directory changed, publish a new baseline below.
+        acknowledge_successful_baseline(root, previous)
+        phase('workspace directory unchanged; existing baseline retained', started)
+        return
     # Target-specific paths must be refreshed on a goal switch, but graph,
     # depfile and fingerprint caches remain usable after their normal checks.
     same_target = (previous is not None
