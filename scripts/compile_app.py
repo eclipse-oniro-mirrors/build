@@ -492,30 +492,36 @@ def find_and_add_ets2panda_lib(sdk_home, env):
     ld_lib_path = env.get('LD_LIBRARY_PATH', '')
     # 'ats' is the new layout; 'ets/static' is the legacy layout kept as a
     # fallback until the SDK has fully migrated to the ats package.
-    candidate_suffixes = [
-        os.path.join('ats', 'build-tools', 'ets2panda', 'lib'),
-        os.path.join('ets', 'static', 'build-tools', 'ets2panda', 'lib'),
-    ]
+    ats_suffix = os.path.join('ats', 'build-tools', 'ets2panda', 'lib')
+    ets_suffix = os.path.join('ets', 'static', 'build-tools', 'ets2panda', 'lib')
 
-    for target_suffix in candidate_suffixes:
-        for path in ld_lib_path.split(':'):
-            if path.endswith(target_suffix):
-                print(f"[0/0] ets2panda/lib already in LD_LIBRARY_PATH: {path}")
-                return True
+    ats_in_ld = [path for path in ld_lib_path.split(':') if path.endswith(ats_suffix)]
+    ets_in_ld = [path for path in ld_lib_path.split(':') if path.endswith(ets_suffix)]
+    if ats_in_ld:
+        print(f"[0/0] ets2panda/lib already in LD_LIBRARY_PATH: {ats_in_ld[0]}")
+        return True
+    elif ets_in_ld:
+        print(f"[0/0] ets2panda/lib already in LD_LIBRARY_PATH: {ets_in_ld[0]}")
+        return True
 
     sdk_abs = os.path.abspath(sdk_home)
-    for target_suffix in candidate_suffixes:
-        pattern = os.path.join(sdk_abs, '*', target_suffix)
-        matches = glob.glob(pattern, recursive=False)
-        valid_dirs = [path for path in matches if os.path.isdir(path)]
+    ats_dirs = [path for path in glob.glob(os.path.join(sdk_abs, '*', ats_suffix),
+                                           recursive=False) if os.path.isdir(path)]
+    ets_dirs = [path for path in glob.glob(os.path.join(sdk_abs, '*', ets_suffix),
+                                           recursive=False) if os.path.isdir(path)]
+    if ats_dirs:
+        target_path = ats_dirs[0]
+    elif ets_dirs:
+        target_path = ets_dirs[0]
+    else:
+        print("[0/0] ets2panda/lib not found")
+        return False
 
-        if valid_dirs:
-            target_path = valid_dirs[0]
-            print(f"[0/0] Find ets2panda/lib dir: {target_path}")
-            new_ld_lib_path = f"{ld_lib_path}:{target_path}" if ld_lib_path else target_path
-            env['LD_LIBRARY_PATH'] = new_ld_lib_path
-            print(f"[0/0] Append {target_path} to LD_LIBRARY_PATH")
-            return True
+    print(f"[0/0] Find ets2panda/lib dir: {target_path}")
+    new_ld_lib_path = f"{ld_lib_path}:{target_path}" if ld_lib_path else target_path
+    env['LD_LIBRARY_PATH'] = new_ld_lib_path
+    print(f"[0/0] Append {target_path} to LD_LIBRARY_PATH")
+    return True
 
     print("[0/0] ets2panda/lib not found")
     return False
