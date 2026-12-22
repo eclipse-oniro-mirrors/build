@@ -523,9 +523,6 @@ def find_and_add_ets2panda_lib(sdk_home, env):
     print(f"[0/0] Append {target_path} to LD_LIBRARY_PATH")
     return True
 
-    print("[0/0] ets2panda/lib not found")
-    return False
-
 
 def strip_rpcid_from_haps(build_profile: str, cwd: str, options, hash_value: str):
     if not options.strip_rpcid:
