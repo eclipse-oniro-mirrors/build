@@ -519,7 +519,7 @@
                 "linux": {
                     "arm64": [
                         {
-                            "remote_url": "/openharmony/compiler/python/3.12.10/linux/python-linux-arm64-3.12.10_20260423.tar.gz",
+                            "remote_url": "/openharmony/compiler/python/3.12.10/linux/python-linux-arm64-3.12.10_20261209.tar.gz",
                             "unzip_filename": "linux-arm64",
                             "rename_src": "${code_dir}/prebuilts/python/linux-arm64",
                             "rename_dest": "${code_dir}/prebuilts/python/linux-aarch64"
@@ -527,7 +527,7 @@
                     ],
                     "x86_64": [
                         {
-                            "remote_url": "/openharmony/compiler/python/3.12.10/linux/python-linux-x86-GLIBC2.27-3.12.10_20260414.tar.gz",
+                            "remote_url": "/openharmony/compiler/python/3.12.10/linux/python-linux-x86-GLIBC2.27-3.12.10_20261209.tar.gz",
                             "unzip_filename": "linux-x86"
                         },
                         {
@@ -541,13 +541,13 @@
                 "darwin": {
                     "arm64": [
                         {
-                            "remote_url": "/openharmony/compiler/python/3.12.10/darwin/python-darwin-arm64-3.12.10_20260420.tar.gz",
+                            "remote_url": "/openharmony/compiler/python/3.12.10/darwin/python-darwin-arm64-3.12.10_20261209.tar.gz",
                             "unzip_filename": "darwin-arm64"
                         }
                     ],
                     "x86_64": [
                         {
-                            "remote_url": "/openharmony/compiler/python/3.12.10/darwin/python-darwin-x86-3.12.10_20260420.tar.gz",
+                            "remote_url": "/openharmony/compiler/python/3.12.10/darwin/python-darwin-x86-3.12.10_20261209.tar.gz",
                             "unzip_filename": "darwin-x86"
                         }
                     ]
@@ -892,12 +892,12 @@
                     "x86_64": [
                         {
                             "unzip_dir": "${code_dir}/prebuilts/python_llvm",
-                            "remote_url": "/openharmony/compiler/python/3.12.10/linux/python-linux-arm64-3.12.10_20260423.tar.gz",
+                            "remote_url": "/openharmony/compiler/python/3.12.10/linux/python-linux-arm64-3.12.10_20261209.tar.gz",
                             "unzip_filename": "linux-arm64"
                         },
                         {
                             "unzip_dir": "${code_dir}/prebuilts/python_llvm",
-                            "remote_url": "/openharmony/compiler/python/3.12.10/linux/python-linux-x86-GLIBC2.27-3.12.10_20260414.tar.gz",
+                            "remote_url": "/openharmony/compiler/python/3.12.10/linux/python-linux-x86-GLIBC2.27-3.12.10_20261209.tar.gz",
                             "unzip_filename": "linux-x86"
                         },
                         {
@@ -911,14 +911,14 @@
                     "arm64": [
                         {
                             "unzip_dir": "${code_dir}/prebuilts/python_llvm",
-                            "remote_url": "/openharmony/compiler/python/3.12.10/darwin/python-darwin-arm64-3.12.10_20260420.tar.gz",
+                            "remote_url": "/openharmony/compiler/python/3.12.10/darwin/python-darwin-arm64-3.12.10_20261209.tar.gz",
                             "unzip_filename": "darwin-arm64"
                         }
                     ],
                     "x86_64": [
                         {
                             "unzip_dir": "${code_dir}/prebuilts/python_llvm",
-                            "remote_url": "/openharmony/compiler/python/3.12.10/darwin/python-darwin-x86-3.12.10_20260420.tar.gz",
+                            "remote_url": "/openharmony/compiler/python/3.12.10/darwin/python-darwin-x86-3.12.10_20261209.tar.gz",
                             "unzip_filename": "darwin-x86"
                         }
                     ]
