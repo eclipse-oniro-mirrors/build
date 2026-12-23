@@ -83,7 +83,8 @@
     ],
     "hiprofiler":[
         "sdk",
-        "app"
+        "app",
+        "hvigor"
     ],
     "jsframework":[
         "npm_install"
