@@ -69,6 +69,8 @@ def parse_args(args):
     parser.add_argument('--product', help='set product value of hvigor cmd, default or others')
     parser.add_argument('--host-os', help='host os')
     parser.add_argument('--use-node', help='use node with args', action='store_true')
+    parser.add_argument('--use-ats-sdk', help='use ats static sdk (hvigor_static)',
+                        action='store_true')
     parser.add_argument('--ohpm-path', help='ohpm path')
     parser.add_argument('--ark-compile-max-size', type=int, default=0,
                         help='max code size (in MB) allowed by ark compiler for ohos app, 0 means not set')
@@ -293,7 +295,10 @@ def get_hvigor_home_from_config(options, model_version, config):
         config_hvigor_home = config[model_version].get("hvigor_home")
         config_nodejs_version = config[model_version].get("nodejs_version")
     else:
-        key = f"{major_version}.x"
+        if getattr(options, 'use_ats_sdk', False):
+            key = f"{major_version}.x.static"
+        else:
+            key = f"{major_version}.x"
         if key in config:
             specific_config = config[key].get(model_version, {})
             if "hvigor_home" in specific_config:
@@ -485,28 +490,38 @@ def hvigor_build(cwd: str, options, hash_value: str, node_home: str):
 
 def find_and_add_ets2panda_lib(sdk_home, env):
     ld_lib_path = env.get('LD_LIBRARY_PATH', '')
-    target_suffix = os.path.join('ets', 'static', 'build-tools', 'ets2panda', 'lib')
+    # 'ats' is the new layout; 'ets/static' is the legacy layout kept as a
+    # fallback until the SDK has fully migrated to the ats package.
+    ats_suffix = os.path.join('ats', 'build-tools', 'ets2panda', 'lib')
+    ets_suffix = os.path.join('ets', 'static', 'build-tools', 'ets2panda', 'lib')
 
-    for path in ld_lib_path.split(':'):
-        if path.endswith(target_suffix):
-            print(f"[0/0] ets2panda/lib already in LD_LIBRARY_PATH: {path}")
-            return True
-    sdk_abs = os.path.abspath(sdk_home)
-    pattern = os.path.join(sdk_abs, '*', 'ets', 'static', 'build-tools', 'ets2panda', 'lib')
-
-    matches = glob.glob(pattern, recursive=False)
-    valid_dirs = [path for path in matches if os.path.isdir(path)]
-
-    if valid_dirs:
-        target_path = valid_dirs[0]
-        print(f"[0/0] Find ets2panda/lib dir: {target_path}")
-        new_ld_lib_path = f"{ld_lib_path}:{target_path}" if ld_lib_path else target_path
-        env['LD_LIBRARY_PATH'] = new_ld_lib_path
-        print(f"[0/0] Append {target_path} to LD_LIBRARY_PATH")
+    ats_in_ld = [path for path in ld_lib_path.split(':') if path.endswith(ats_suffix)]
+    ets_in_ld = [path for path in ld_lib_path.split(':') if path.endswith(ets_suffix)]
+    if ats_in_ld:
+        print(f"[0/0] ets2panda/lib already in LD_LIBRARY_PATH: {ats_in_ld[0]}")
+        return True
+    elif ets_in_ld:
+        print(f"[0/0] ets2panda/lib already in LD_LIBRARY_PATH: {ets_in_ld[0]}")
         return True
 
-    print("[0/0] ets2panda/lib not found")
-    return False
+    sdk_abs = os.path.abspath(sdk_home)
+    ats_dirs = [path for path in glob.glob(os.path.join(sdk_abs, '*', ats_suffix),
+                                           recursive=False) if os.path.isdir(path)]
+    ets_dirs = [path for path in glob.glob(os.path.join(sdk_abs, '*', ets_suffix),
+                                           recursive=False) if os.path.isdir(path)]
+    if ats_dirs:
+        target_path = ats_dirs[0]
+    elif ets_dirs:
+        target_path = ets_dirs[0]
+    else:
+        print("[0/0] ets2panda/lib not found")
+        return False
+
+    print(f"[0/0] Find ets2panda/lib dir: {target_path}")
+    new_ld_lib_path = f"{ld_lib_path}:{target_path}" if ld_lib_path else target_path
+    env['LD_LIBRARY_PATH'] = new_ld_lib_path
+    print(f"[0/0] Append {target_path} to LD_LIBRARY_PATH")
+    return True
 
 
 def strip_rpcid_from_haps(build_profile: str, cwd: str, options, hash_value: str):
