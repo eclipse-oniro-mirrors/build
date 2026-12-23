@@ -69,7 +69,7 @@ template("hc_gen") {
     }
 
     if (defined(invoker.extra_flags)) {
-      hc_flags = invoker.extra_flags
+      hc_flags += invoker.extra_flags
     }
 
     if (defined(invoker.outputs)) {
