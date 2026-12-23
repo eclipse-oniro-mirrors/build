@@ -93,7 +93,7 @@ def build_es2panda_command_stdlib(
         "--ets-module",
         "--gen-stdlib=true",
         "--output=" + dst_path,
-        "--extension=ets",
+        "--extension=ats",
         "--opt-level=2",
     ]
 
@@ -358,7 +358,7 @@ def is_target_file(file_name: str) -> bool:
     """
     Check if the given file name is a target file.
     """
-    target_extensions = [".d.ets", ".ets"]
+    target_extensions = [".d.ets", ".ets", ".d.ats", ".ats"]
     return any(file_name.endswith(ext) for ext in target_extensions)
 
 
