@@ -38,6 +38,12 @@ class PrebuiltSdk(PrebuiltSdkInterface):
         self.api_version = self._get_api_version()
         self.sdk_prebuilts_path = os.path.join(CURRENT_OHOS_ROOT, 'prebuilts', 'ohos-sdk')
 
+    @staticmethod
+    def _reuse_source_sdk_configuration(args_dict):
+        fast = getattr(args_dict.get('fast_rebuild'), 'arg_value', False)
+        overrides = getattr(args_dict.get('prebuilts_sdk_gn_args'), 'arg_value', [])
+        return fast and not overrides
+
     def should_build_sdk(self, args_dict) -> bool:
         """Determine if SDK needs to be built"""
         if args_dict.get("no_prebuilt_sdk").arg_value is True:
@@ -53,25 +59,6 @@ class PrebuiltSdk(PrebuiltSdkInterface):
             return False
 
         return True
-
-    def _source_sdk_tools(self):
-        if not hasattr(self, '_source_sdk_module'):
-            spec = importlib.util.spec_from_file_location('_ohos_source_sdk',
-                Path(CURRENT_OHOS_ROOT)/'build/scripts/source_sdk.py')
-            module = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(module)
-            self._source_sdk_module = module
-        return self._source_sdk_module
-
-    @staticmethod
-    def _reuse_source_sdk_configuration(args_dict):
-        fast = getattr(args_dict.get('fast_rebuild'), 'arg_value', False)
-        overrides = getattr(args_dict.get('prebuilts_sdk_gn_args'), 'arg_value', [])
-        return fast and not overrides
-
-    def _source_sdk_context(self, args_dict):
-        values = self._prepare_build_args(args_dict)
-        return {'gn_args': values['gn_args_parts'], 'sbom': values['generate_sbom']}
 
     def build_prebuilt_sdk(self, args_dict) -> bool:
         try:
@@ -112,6 +99,19 @@ class PrebuiltSdk(PrebuiltSdkInterface):
             if not self.should_build_sdk(self._args_dict):
                 return True
             return self.build_prebuilt_sdk(self._args_dict)
+
+    def _source_sdk_tools(self):
+        if not hasattr(self, '_source_sdk_module'):
+            spec = importlib.util.spec_from_file_location('_ohos_source_sdk',
+                Path(CURRENT_OHOS_ROOT)/'build/scripts/source_sdk.py')
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            self._source_sdk_module = module
+        return self._source_sdk_module
+
+    def _source_sdk_context(self, args_dict):
+        values = self._prepare_build_args(args_dict)
+        return {'gn_args': values['gn_args_parts'], 'sbom': values['generate_sbom']}
 
     def _execute_sdk_build(self, build_args: dict) -> bool:
         """Execute SDK build command"""

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# -*- coding: utf-8 -*-
 # Copyright (c) 2026 Huawei Device Co., Ltd.
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -178,7 +179,7 @@ def legacy_source_root(root, build):
     flatbuffers cache. Do not infer a workspace from an arbitrary CMake path.
     """
     candidates = {}
-    suffix = '/third_party/flatbuffers'
+    suffix = os.path.join(os.sep, 'third_party', 'flatbuffers')
     try:
         entries = list(build.iterdir())
     except (FileNotFoundError, NotADirectoryError):
@@ -239,7 +240,7 @@ def prepare_build(root, arguments):
             args = (build / 'args.gn').read_text() if (build / 'args.gn').is_file() else ''
             for name, field in (('ohos_build_time', 'build_time'),
                                 ('ohos_build_datetime', 'build_datetime')):
-                match = re.search(r'^' + name + r'\s*=\s*(.*)$', args, re.M)
+                match = re.search(rf'^{name}\s*=\s*(.*)$', args, re.M)
                 data[field] = match[1].strip('"') if match else ''
             write_manifest(destination, data)
     if data is None:
@@ -380,7 +381,7 @@ def refresh_unchanged_index(root, build, previous, cache):
     args = (build / 'args.gn').read_text()
     for name, field in (('ohos_build_time', 'build_time'),
                         ('ohos_build_datetime', 'build_datetime')):
-        match = re.search(r'^' + name + r'\s*=\s*(.*)$', args, re.M)
+        match = re.search(rf'^{name}\s*=\s*(.*)$', args, re.M)
         previous[field] = match[1].strip('"') if match else ''
     # Missing generated outputs can be rebuilt with unchanged source inputs.
     # Preserve their new ceiling for later timestamp restoration after transfer.
@@ -495,7 +496,7 @@ def _finish_build(root, arguments):
             args = (build / 'args.gn').read_text()
             for name, field in (('ohos_build_time', 'build_time'),
                                 ('ohos_build_datetime', 'build_datetime')):
-                match = re.search(r'^' + name + r'\s*=\s*(.*)$', args, re.M)
+                match = re.search(rf'^{name}\s*=\s*(.*)$', args, re.M)
                 previous[field] = match[1].strip('"') if match else ''
             write_manifest(destination, previous)
             acknowledge_successful_baseline(root, previous)
@@ -708,7 +709,7 @@ def filesystem_proof(root, build):
             fields = line.split()
             separator = fields.index('-')
             mountpoint = re.sub(r'\\([0-7]{3})', lambda m: chr(int(m[1], 8)), fields[4])
-            if (resolved == mountpoint or resolved.startswith(mountpoint.rstrip('/') + '/')) and len(mountpoint) > longest:
+            if (resolved == mountpoint or resolved.startswith(f"{mountpoint.rstrip('/')}/")) and len(mountpoint) > longest:
                 filesystem, longest = fields[separator + 1], len(mountpoint)
         identifier = os.statvfs(root).f_fsid
         if filesystem != 'ext4' or not identifier:
@@ -723,16 +724,16 @@ def filesystem_proof(root, build):
 def cloned_device(root, build, proof, instance):
     """Allow metadata reuse only across supported, matching volume identities."""
     if not isinstance(proof, dict) or not isinstance(instance, dict):
-        return None
+        return (None, None, None)
     current = instance_identity(root)
     if all(instance.get(key) == value for key, value in current.items()):
-        return None
+        return (None, None, None)
     actual = filesystem_proof(root, build)
     if (actual is None or type(proof.get('format')) is not int or proof.get('format') != 1 or
             any(proof.get(key) != actual[key] for key in
                 ('filesystem', 'id', 'root_inode', 'build_inode')) or
             type(proof.get('device')) is not int):
-        return None
+        return (None, None, None)
     # Native ext4 timestamps may use the kernel coarse clock. Recent or
     # future timestamps cannot prove that a same-tick edit did not occur.
     return proof['device'], actual['device'], time.time_ns() - 1_000_000_000
@@ -779,7 +780,7 @@ def report_graph_changes(previous, current):
 
 def rebase_cloned_collection(root, build, cache):
     devices = cloned_device(root, build, cache.get('filesystem_proof'), cache.get('instance'))
-    if devices is None:
+    if devices[0] is None:
         return cache
     fields = ('graph', 'directories', 'depfiles')
     if not all(isinstance(cache.get(field), dict) for field in fields):
@@ -844,7 +845,7 @@ def partition_cloned_inputs(root, data):
     if not relative:
         return {}, data['files']
     devices = cloned_device(root, root / relative, data.get('filesystem_proof'), data.get('origin_instance'))
-    if devices is None:
+    if devices[0] is None:
         return {}, data['files']
     remaining, verified = dict(data['files']), {}
     for name, signature in cloned_input_records(root, data['files'], devices):
@@ -1065,7 +1066,7 @@ def collect_ninja_paths(root, build, tool, target='make_all', *, deps_metadata=N
     phase(f'collecting Ninja {tool}')
     if tool == 'deps' and deps_metadata is not None:
         result = collect_ninja_deps_snapshot_outputs(root, build, deps_snapshot, reachable)
-        if result is None:
+        if result[0] is None:
             result = collect_ninja_deps_with_outputs(root, build, reachable=reachable)
         paths, live = result
         deps_metadata['live_outputs'] = live
@@ -1148,7 +1149,7 @@ def normalize_input_paths(context):
             relative = path[len(prefix):]
         else:
             continue
-        if relative == 'out' or relative.startswith('out' + os.sep):
+        if relative == 'out' or relative.startswith(f'out{os.sep}'):
             continue
         if current is None:
             try:
@@ -1601,7 +1602,6 @@ def read_ninja_deps_snapshot(path, expected_digest):
 
 def collect_ninja_deps_with_outputs(root, build, *, reachable=None):
     """Obtain liveness from Ninja, validating the complete output block stream."""
-    import re
     header = re.compile(r'(.+): #deps ([0-9]+), deps mtime -?[0-9]+ \((?:STALE|VALID)\)')
     paths, live, remaining, valid = set(), {}, 0, True
     selected, seen = reachable is None, set()
@@ -1673,20 +1673,20 @@ def ninja_deps_live_blocks(root, build):
 def collect_ninja_deps_snapshot_outputs(root, build, data, reachable):
     """Overlap Ninja's liveness query with target discovery; verify binary counts."""
     if not data:
-        return None
+        return (None, None)
     live = ninja_deps_live_blocks(root, build)
     if live is None:
-        return None
+        return (None, None)
     try:
         names = [name.decode('utf-8') for name in data['names']]
     except UnicodeError:
-        return None
+        return (None, None)
     if any(any(char in name for char in '\r\n\0') for name in names):
-        return None
+        return (None, None)
     records = {names[output]: bounds for output, bounds in data['records'].items()}
     if any(name not in records or (records[name][1] - records[name][0]) // 4 != count
            for name, count in live.items()):
-        return None
+        return (None, None)
     selected = reachable() if callable(reachable) else reachable
     scoped = {name: count for name, count in live.items() if selected is None or name in selected}
     view, ids = memoryview(data['content']), set()
@@ -1716,7 +1716,7 @@ def decode_ninja_deps_outputs(value, context):
         for row in rows:
             if (not isinstance(row, list) or len(row) != 2
                     or not isinstance(row[0], str) or not row[0]
-                    or type(row[1]) is not bool or row[0] in result
+                    or not isinstance(row[1], bool) or row[0] in result
                     or any(c in row[0] for c in '\r\n\0')):
                 return None
             result[row[0]] = row[1]
@@ -1966,8 +1966,9 @@ def capture(root, build, target, allow_dirty, manifest=None, automatic=False, *,
     if previous and files == previous.get('files'):
         phase('successful baseline refreshed (unchanged inputs)')
     args = (build / 'args.gn').read_text() if (build / 'args.gn').exists() else ''
+
     def value(name):
-        match = re.search(r'^' + name + r'\s*=\s*(.*)$', args, re.M)
+        match = re.search(rf'^{name}\s*=\s*(.*)$', args, re.M)
         return match[1].strip('"') if match else ''
     ceiling = 0
     log = build / '.ninja_log'
@@ -2122,6 +2123,7 @@ def restore_parallel(root, data, workers, verified, started):
     processed = 0
     next_report = started + 2
     phase(f'input restore executor=process workers={workers} files_per_shard={RESTORE_BATCH_SIZE}')
+
     def next_batch():
         batch = []
         for _ in range(RESTORE_BATCH_SIZE):
@@ -2197,7 +2199,8 @@ def restore(root, data, *, tools_validated=False, verified=None):
     phase(f'restoring transferred inputs total={total}')
     workers = restore_worker_count()
     if total >= RESTORE_PARALLEL_MIN_INPUTS and workers > 1 and sys.platform.startswith('linux'):
-        return restore_parallel(root, data, workers, verified, started)
+        restore_parallel(root, data, workers, verified, started)
+        return
     next_report = started + 2
     counts = {'restored': 0, 'changed': 0, 'missing': 0}
     resolutions = {}
@@ -2472,7 +2475,8 @@ def main():
     for mode in ('prepare', 'finish'):
         p = sub.add_parser(mode)
         p.add_argument('arguments', nargs=argparse.REMAINDER)
-    p = sub.add_parser('enter'); p.add_argument('command', nargs=argparse.REMAINDER)
+    p = sub.add_parser('enter')
+    p.add_argument('command', nargs=argparse.REMAINDER)
     args = parser.parse_args()
     root = args.root.absolute()
     if args.mode in ('capture', 'audit'):
@@ -2481,7 +2485,8 @@ def main():
             capture(root, build, args.target, args.allow_dirty, args.manifest)
         else:
             code, count, output = audit(root, build, args.target)
-            print(output, end=''); print(f'planned_steps={count}', file=sys.stderr)
+            print(output, end='')
+            print(f'planned_steps={count}', file=sys.stderr)
             return code
     elif args.mode in ('prepare', 'finish'):
         arguments = args.arguments[1:] if args.arguments[:1] == ['--'] else args.arguments
@@ -2518,13 +2523,16 @@ def main():
             if not activate_product_policy(root):
                 raise ValueError('Mapped workspace product feature is disabled')
         data = json.loads((root / MANIFEST).read_text())
-        if data.get('version') != 1: raise ValueError('Unsupported manifest version')
+        if data.get('version') != 1:
+            raise ValueError('Unsupported manifest version')
         if args.mode == 'restore':
             restore(root, data)
         else:
             command = args.command
-            if command[:1] == ['--']: command = command[1:]
-            if not command: raise ValueError('enter requires a command after --')
+            if command[:1] == ['--']:
+                command = command[1:]
+            if not command:
+                raise ValueError('enter requires a command after --')
             enter(root, data, command)
     return 0
 

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# -*- coding: utf-8 -*-
 # Copyright (c) 2026 Huawei Device Co., Ltd.
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -41,121 +42,105 @@ class ProductPaths:
         return os.path.join(self.root_path, 'toolchain/llvm-project/llvm_products')
 
 
-def products(config, read_json=read_json):
-    _ext_scan_path = os.path.join(config.root_path,
-                                  'out/products_ext/vendor')
-    if os.path.exists(_ext_scan_path):
-        for company in os.listdir(_ext_scan_path):
-            company_path = os.path.join(_ext_scan_path, company)
-            if not os.path.isdir(company_path):
-                continue
-            for product in os.listdir(company_path):
-                p_config_path = os.path.join(company_path, product)
-                config_path = os.path.join(p_config_path, 'config.json')
-                if os.path.isfile(config_path):
-                    info = read_json(config_path)
-                    product_name = info.get('product_name')
-                    if info.get('product_path'):
-                        product_path = os.path.join(
-                            config.root_path, info.get('product_path'))
-                    else:
-                        product_path = p_config_path
-                    if product_name is not None:
-                        subsystem_config_overlay_path = os.path.join(product_path,
-                            'subsystem_config_overlay.json')
-                        if os.path.isfile(subsystem_config_overlay_path):
-                            yield {
-                                'company': company,
-                                "name": product_name,
-                                'product_config_path': p_config_path,
-                                'product_path': product_path,
-                                'version': info.get('version', '3.0'),
-                                'os_level': info.get('type', "mini"),
-                                'build_out_path': info.get('build_out_path'),
-                                'subsystem_config_json':
-                                info.get('subsystem_config_json'),
-                                'subsystem_config_overlay_json':
-                                subsystem_config_overlay_path,
-                                'config': config_path,
-                                'component_type': info.get('component_type', ''),
-                                'compile_mode': info.get('compile_mode', 'cross')
-                            }
-                        else:
-                            yield {
-                                'company': company,
-                                "name": product_name,
-                                'product_config_path': p_config_path,
-                                'product_path': product_path,
-                                'version': info.get('version', '3.0'),
-                                'os_level': info.get('type', "mini"),
-                                'build_out_path': info.get('build_out_path'),
-                                'subsystem_config_json':
-                                info.get('subsystem_config_json'),
-                                'config': config_path,
-                                'component_type': info.get('component_type', ''),
-                                'compile_mode': info.get('compile_mode', 'cross')
-                            }
-    if config.vendor_path != '':
-        for company in os.listdir(config.vendor_path):
-            company_path = os.path.join(config.vendor_path, company)
-            if not os.path.isdir(company_path):
-                continue
-            for product in os.listdir(company_path):
-                product_path = os.path.join(company_path, product)
-                config_path = os.path.join(product_path, 'config.json')
-                if os.path.isfile(config_path):
-                    info = read_json(config_path)
-                    product_name = info.get('product_name')
-                    if product_name is not None:
-                        yield {
-                            'company': company,
-                            "name": product_name,
-                            'product_config_path': product_path,
-                            'product_path': product_path,
-                            'version': info.get('version', '3.0'),
-                            'os_level': info.get('type', "mini"),
-                            'config': config_path,
-                            'component_type': info.get('component_type', ''),
-                            'compile_mode': info.get('compile_mode', 'cross')
-                        }
-    bip_path = config.built_in_product_path
-    for item in os.listdir(bip_path):
-        if item[0] in ".":
+def _ext_product_path(config, info, p_config_path):
+    if info.get('product_path'):
+        return os.path.join(config.root_path, info.get('product_path'))
+    return p_config_path
+
+
+def _ext_products(config, scan_path, read_json_func):
+    for company in os.listdir(scan_path):
+        company_path = os.path.join(scan_path, company)
+        if not os.path.isdir(company_path):
             continue
-        else:
-            product_name = item[0:-len('.json')
-                                ] if item.endswith('.json') else item
-            config_path = os.path.join(bip_path, item)
-            info = read_json(config_path)
-            yield {
-                'company': 'built-in',
+        for product in os.listdir(company_path):
+            p_config_path = os.path.join(company_path, product)
+            config_path = os.path.join(p_config_path, 'config.json')
+            if not os.path.isfile(config_path):
+                continue
+            info = read_json_func(config_path)
+            product_name = info.get('product_name')
+            product_path = _ext_product_path(config, info, p_config_path)
+            if product_name is None:
+                continue
+            overlay_path = os.path.join(product_path,
+                                        'subsystem_config_overlay.json')
+            entry = {
+                'company': company,
                 "name": product_name,
-                'product_config_path': bip_path,
-                'product_path': bip_path,
-                'version': info.get('version', '2.0'),
-                'os_level': info.get('type', 'standard'),
+                'product_config_path': p_config_path,
+                'product_path': product_path,
+                'version': info.get('version', '3.0'),
+                'os_level': info.get('type', "mini"),
+                'build_out_path': info.get('build_out_path'),
+                'subsystem_config_json': info.get('subsystem_config_json'),
+            }
+            if os.path.isfile(overlay_path):
+                entry['subsystem_config_overlay_json'] = overlay_path
+            entry.update({
+                'config': config_path,
+                'component_type': info.get('component_type', ''),
+                'compile_mode': info.get('compile_mode', 'cross'),
+            })
+            yield entry
+
+
+def _vendor_products(config, read_json_func):
+    for company in os.listdir(config.vendor_path):
+        company_path = os.path.join(config.vendor_path, company)
+        if not os.path.isdir(company_path):
+            continue
+        for product in os.listdir(company_path):
+            product_path = os.path.join(company_path, product)
+            config_path = os.path.join(product_path, 'config.json')
+            if not os.path.isfile(config_path):
+                continue
+            info = read_json_func(config_path)
+            product_name = info.get('product_name')
+            if product_name is None:
+                continue
+            yield {
+                'company': company,
+                "name": product_name,
+                'product_config_path': product_path,
+                'product_path': product_path,
+                'version': info.get('version', '3.0'),
+                'os_level': info.get('type', "mini"),
                 'config': config_path,
                 'component_type': info.get('component_type', ''),
                 'compile_mode': info.get('compile_mode', 'cross')
             }
+
+
+def _built_in_products(directory, read_json_func):
+    for item in os.listdir(directory):
+        if item[0] in ".":
+            continue
+        product_name = item[0:-len('.json')
+                            ] if item.endswith('.json') else item
+        config_path = os.path.join(directory, item)
+        info = read_json_func(config_path)
+        yield {
+            'company': 'built-in',
+            "name": product_name,
+            'product_config_path': directory,
+            'product_path': directory,
+            'version': info.get('version', '2.0'),
+            'os_level': info.get('type', 'standard'),
+            'config': config_path,
+            'component_type': info.get('component_type', ''),
+            'compile_mode': info.get('compile_mode', 'cross')
+        }
+
+
+def products(config, read_json_func=read_json):
+    _ext_scan_path = os.path.join(config.root_path,
+                                  'out/products_ext/vendor')
+    if os.path.exists(_ext_scan_path):
+        yield from _ext_products(config, _ext_scan_path, read_json_func)
+    if config.vendor_path != '':
+        yield from _vendor_products(config, read_json_func)
+    yield from _built_in_products(config.built_in_product_path, read_json_func)
     bipl_path = config.built_in_product_path_for_llvm
     if os.path.isdir(bipl_path):
-        for item in os.listdir(bipl_path):
-            if item[0] in ".":
-                continue
-            else:
-                product_name = item[0:-len('.json')
-                                    ] if item.endswith('.json') else item
-                config_path = os.path.join(bipl_path, item)
-                info = read_json(config_path)
-                yield {
-                    'company': 'built-in',
-                    "name": product_name,
-                    'product_config_path': bipl_path,
-                    'product_path': bipl_path,
-                    'version': info.get('version', '2.0'),
-                    'os_level': info.get('type', 'standard'),
-                    'config': config_path,
-                    'component_type': info.get('component_type', ''),
-                    'compile_mode': info.get('compile_mode', 'cross')
-                }
+        yield from _built_in_products(bipl_path, read_json_func)

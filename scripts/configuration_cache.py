@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# -*- coding: utf-8 -*-
 # Copyright (c) 2026 Huawei Device Co., Ltd.
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -182,7 +183,7 @@ def discover(roots, root, old):
                 'stat': dependencies.signature(parent.stat()),
                 'members': membership(entries_for(parent, root))}
         else:
-            raise ValueError('Configuration root is not a directory: ' + name)
+            raise ValueError(f'Configuration root is not a directory: {name}')
     return files, directories
 
 
@@ -279,10 +280,10 @@ def _check_batch(items, kind, root):
     return True
 
 
-def validate_records(records, kind, root):
+def validate_records(stored, kind, root):
     # Serial warm metadata checks avoid per-path allocations and thread/GIL
     # contention, and stop immediately on the first invalid record.
-    return _check_batch(records.items(), kind, root)
+    return _check_batch(stored.items(), kind, root)
 
 
 class ConfigurationCache:
@@ -371,25 +372,6 @@ class ConfigurationCache:
         except CACHE_ERRORS:
             pass
         return False
-
-    def _walk_roots(self):
-        """Confine discovery to configuration trees and the product's subsystems."""
-        roots = [self.root / name for name in CONFIG_ROOTS
-                 if (self.root / name).is_dir()]
-        subsystem_config = self.root / 'out/preloader' / self.product / 'subsystem_config.json'
-        for value in dependencies.read_json(subsystem_config).values():
-            path = value.get('path') if isinstance(value, dict) else value
-            if isinstance(path, list):
-                roots.extend(self.root / item for item in path if item)
-            elif path:
-                roots.append(self.root / str(path))
-        unique, seen = [], set()
-        for item in roots:
-            key = str(item)
-            if key not in seen:
-                seen.add(key)
-                unique.append(key)
-        return unique
 
     def source_snapshot(self, old):
         roots = normalized_roots(self._walk_roots(), self.root)
@@ -591,3 +573,22 @@ class ConfigurationCache:
                 time.monotonic() - started))
         except CACHE_ERRORS as error:
             self.log('configuration cache: recording disabled ({})'.format(error))
+
+    def _walk_roots(self):
+        """Confine discovery to configuration trees and the product's subsystems."""
+        roots = [self.root / name for name in CONFIG_ROOTS
+                 if (self.root / name).is_dir()]
+        subsystem_config = self.root / 'out/preloader' / self.product / 'subsystem_config.json'
+        for value in dependencies.read_json(subsystem_config).values():
+            path = value.get('path') if isinstance(value, dict) else value
+            if isinstance(path, list):
+                roots.extend(self.root / item for item in path if item)
+            elif path:
+                roots.append(self.root / str(path))
+        unique, seen = [], set()
+        for item in roots:
+            key = str(item)
+            if key not in seen:
+                seen.add(key)
+                unique.append(key)
+        return unique
