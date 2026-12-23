@@ -200,6 +200,18 @@ That duration excludes baseline finalization. HB still waits synchronously for
 the baseline to finish before returning to `build.sh`; a baseline failure makes
 the command fail even after the artifact-completion messages were printed.
 
+In addition to the automatic policy above (an unchanged workspace directory
+keeps its existing baseline), `--no-incremental-baseline` skips the
+finalization explicitly. It serves one-shot CI workspaces whose artifacts are
+never reused, including relocated or per-job copies of the delivered
+workspace where the automatic policy would still seal a fresh baseline. HB
+then returns right after the artifact-completion messages without re-sealing
+the baseline, refreshing the manifest or writing restore state. Entry-time
+restore and path mapping are unaffected, so the delivered baseline still
+accelerates the build itself. Leave the option off for workspaces whose
+output will be reused, and for a stable-directory workspace whose baseline
+must stay fresh for later delivery.
+
 The mechanism does not rewrite compiler commands, Ninja command hashes,
 binary dependency databases, public GN defaults or __FILE__ expansion. It
 does not modify or flash device software. External build environments and

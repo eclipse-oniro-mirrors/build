@@ -1169,6 +1169,11 @@ class BuildArgsResolver(ArgsResolverInterface):
 
     # PlaceHolder
     @staticmethod
+    def resolve_no_incremental_baseline(target_arg: Arg, build_module: BuildModuleInterface):
+        return
+
+    # PlaceHolder
+    @staticmethod
     def resolve_fast_rebuild(target_arg: Arg, build_module: BuildModuleInterface):
         return
 

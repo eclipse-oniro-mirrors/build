@@ -176,12 +176,17 @@ class OHOSBuildModule(BuildModuleInterface):
         # builds also seal their own inputs without claiming a full-product build.
         targets = self.target_compiler.args_dict.get('build_target', [])
         ninja_args = self.target_compiler.args_dict.get('ninja_args', [])
+        no_baseline = self.args_dict.get('no_incremental_baseline', None)
         if (not targets or any(target.startswith('-') for target in targets)
                 or any(arg in ('--dry-run', '-h', '--help', '--version')
-                       or arg.startswith(('-n', '-t'))
-                       for arg in ninja_args)
+                        or arg.startswith(('-n', '-t'))
+                        for arg in ninja_args)
                 or self.args_dict['build_only_load'].arg_value
-                or self.args_dict['build_only_gn'].arg_value):
+                or self.args_dict['build_only_gn'].arg_value
+                or (no_baseline is not None and no_baseline.arg_value)):
+            if no_baseline is not None and no_baseline.arg_value:
+                LogUtil.hb_info(
+                    'Incremental workspace baseline skipped: --no-incremental-baseline')
             return
         from resources.global_var import CURRENT_OHOS_ROOT
         from scripts.incremental_product_policy import resolve
