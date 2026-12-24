@@ -231,6 +231,10 @@
     "path": "domains/game",
     "name": "game"
   },
+  "soc_rk3568": {
+    "path": "device/soc/rockchip/rk3568",
+    "name": "soc_rk3568"
+  },
   "soc_p7885": {
     "path": "device/soc/unisoc/p7885",
     "name": "soc_p7885"
