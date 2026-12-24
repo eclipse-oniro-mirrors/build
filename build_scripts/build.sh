@@ -160,8 +160,14 @@ EXPECTED_NODE_VERSION="14.21.1"
 export PATH=${SOURCE_ROOT_DIR}/prebuilts/build-tools/common/nodejs/node-v${EXPECTED_NODE_VERSION}-${NODE_PLATFORM}/bin:$PATH
 export NODE_HOME=${SOURCE_ROOT_DIR}/prebuilts/build-tools/common/nodejs/node-v${EXPECTED_NODE_VERSION}-${NODE_PLATFORM}
 export PATH=${SOURCE_ROOT_DIR}/prebuilts/build-tools/common/oh-command-line-tools/ohpm/bin:$PATH
-export PATH=${SOURCE_ROOT_DIR}/prebuilts/tool/command-line-tools/bin:$PATH
-chmod +x ${SOURCE_ROOT_DIR}/prebuilts/tool/command-line-tools/hvigor/bin/hvigorw
+HVIGORW_DEFAULT_DIR=${SOURCE_ROOT_DIR}/prebuilts/hvigorw/5.8.9
+if [[ ! -d "${HVIGORW_DEFAULT_DIR}" && -d "${SOURCE_ROOT_DIR}/prebuilts/hvigorw/bin" ]]; then
+  HVIGORW_DEFAULT_DIR=${SOURCE_ROOT_DIR}/prebuilts/hvigorw
+fi
+export PATH=${HVIGORW_DEFAULT_DIR}/bin:$PATH
+chmod +x ${HVIGORW_DEFAULT_DIR}/bin/hvigorw 2>/dev/null || true
+chmod +x ${HVIGORW_DEFAULT_DIR}/bin/ohpm 2>/dev/null || true
+chmod +x ${HVIGORW_DEFAULT_DIR}/hvigor/bin/hvigorw 2>/dev/null || true
 echo "[OHOS INFO] Current Node.js version is $(node -v)"
 NODE_VERSION=$(node -v)
 if [ "$NODE_VERSION" != "v$EXPECTED_NODE_VERSION" ]; then
@@ -177,8 +183,17 @@ cat $HOME/.npmrc | grep 'lockfile=false' > /dev/null || echo 'lockfile=false' >>
 
 function init_ohpm_tools() {
   TOOLS_INSTALL_DIR="${SOURCE_ROOT_DIR}/prebuilts/build-tools/common"
+  if [[ -f "${SOURCE_ROOT_DIR}/prebuilts/hvigorw/bin/hvigorw" ]]; then
+    chmod +x "${SOURCE_ROOT_DIR}/prebuilts/hvigorw/bin/hvigorw"
+  fi
   pushd ${TOOLS_INSTALL_DIR} > /dev/null
-    OHPM_HOME=${TOOLS_INSTALL_DIR}/../../tool/command-line-tools/ohpm/bin
+    OHPM_HOME=${HVIGORW_DEFAULT_DIR}/ohpm/bin
+    if [[ ! -d "${OHPM_HOME}" ]]; then
+      OHPM_HOME=${SOURCE_ROOT_DIR}/prebuilts/hvigorw/ohpm/bin
+    fi
+    if [[ ! -d "${OHPM_HOME}" ]]; then
+      OHPM_HOME=${TOOLS_INSTALL_DIR}/../../tool/command-line-tools/ohpm/bin
+    fi
     chmod +x ${OHPM_HOME}/ohpm
     export PATH=${OHPM_HOME}:$PATH
     chmod +x ${OHPM_HOME}/init
@@ -223,7 +238,13 @@ function init_ohpm() {
 
 function init_ohpm_cached() {
   # Keep the same command lookup on both cache hits and fresh initialization.
-  OHPM_HOME="${SOURCE_ROOT_DIR}/prebuilts/tool/command-line-tools/ohpm/bin"
+  OHPM_HOME="${SOURCE_ROOT_DIR}/prebuilts/hvigorw/5.8.9/ohpm/bin"
+  if [[ ! -d "${OHPM_HOME}" ]]; then
+    OHPM_HOME="${SOURCE_ROOT_DIR}/prebuilts/hvigorw/ohpm/bin"
+  fi
+  if [[ ! -d "${OHPM_HOME}" ]]; then
+    OHPM_HOME="${SOURCE_ROOT_DIR}/prebuilts/tool/command-line-tools/ohpm/bin"
+  fi
   export PATH="${OHPM_HOME}:$PATH"
   local cache_helper="${SOURCE_ROOT_DIR}/build/scripts/ohpm_init_cache.py"
   if "${PYTHON3}" "$cache_helper" check "${SOURCE_ROOT_DIR}"; then

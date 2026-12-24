@@ -7,25 +7,25 @@
     "5.x": {
         "default": {
             "nodejs_version": "18.20.1",
-            "hvigor_home": "prebuilts/tool/command-line-tools/hvigor"
+            "hvigor_home": "prebuilts/hvigorw/5.8.9"
         }
     },
     "6.x": {
         "default": {
             "nodejs_version": "18.20.1",
-            "hvigor_home": "prebuilts/tool/command-line-tools/6.x/hvigor"
+            "hvigor_home": "prebuilts/hvigorw/6.0.0"
         }
     },
     "26.x": {
         "default": {
             "nodejs_version": "18.20.1",
-            "hvigor_home": "prebuilts/tool/command-line-tools/26.x/hvigor"
+            "hvigor_home": "prebuilts/hvigorw/26.0.1"
         }
     },
     "26.x.static": {
         "default": {
             "nodejs_version": "18.20.1",
-            "hvigor_home": "prebuilts/tool/command-line-tools/26.x.static/hvigor"
+            "hvigor_home": "prebuilts/hvigorw/7.26.1.ats"
         }
     }
 }

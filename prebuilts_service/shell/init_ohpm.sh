@@ -90,7 +90,13 @@ cat $HOME/.npmrc | grep 'lockfile=false' > /dev/null || echo 'lockfile=false' >>
 function init_ohpm() {
   TOOLS_INSTALL_DIR="${code_dir}/prebuilts/build-tools/common"
   pushd ${TOOLS_INSTALL_DIR} > /dev/null
-    OHPM_HOME=${TOOLS_INSTALL_DIR}/../../tool/command-line-tools/ohpm/bin
+    OHPM_HOME=${TOOLS_INSTALL_DIR}/../../hvigorw/5.8.9/ohpm/bin
+    if [[ ! -d "${OHPM_HOME}" ]]; then
+      OHPM_HOME=${TOOLS_INSTALL_DIR}/../../hvigorw/ohpm/bin
+    fi
+    if [[ ! -d "${OHPM_HOME}" ]]; then
+      OHPM_HOME=${TOOLS_INSTALL_DIR}/../../tool/command-line-tools/ohpm/bin
+    fi
     chmod +x ${OHPM_HOME}/ohpm
     export PATH=${OHPM_HOME}:$PATH
     chmod +x ${OHPM_HOME}/init
@@ -109,7 +115,13 @@ function init_ohpm() {
     echo "[OHOS INFO] installing pnpm..."
     npm install --silent > /dev/null
   popd > /dev/null
-  HVIGORW_HOME=${TOOLS_INSTALL_DIR}/../../tool/command-line-tools/hvigor/bin/hvigorw
+  HVIGORW_HOME=${TOOLS_INSTALL_DIR}/../../hvigorw/5.8.9/bin/hvigorw
+  if [[ ! -f "${HVIGORW_HOME}" ]]; then
+    HVIGORW_HOME=${TOOLS_INSTALL_DIR}/../../hvigorw/bin/hvigorw
+  fi
+  if [[ ! -f "${HVIGORW_HOME}" ]]; then
+    HVIGORW_HOME=${TOOLS_INSTALL_DIR}/../../tool/command-line-tools/hvigor/bin/hvigorw
+  fi
   chmod +x ${HVIGORW_HOME}
   mkdir -p $HOME/.ohpm
   echo '{"devDependencies":{"@ohos/hypium":"1.0.6"}}' > $HOME/.ohpm/oh-package.json5

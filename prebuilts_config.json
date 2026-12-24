@@ -726,24 +726,24 @@
                 "linux": {
                     "x86_64": [
                         {
-                            "unzip_dir": "${code_dir}/prebuilts/tool/command-line-tools",
+                            "unzip_dir": "${code_dir}/prebuilts/hvigorw/5.8.9",
                             "remote_url": "/harmonyos/compiler/hvigor/5.0.3.906/command-line-tools.tar",
-                            "unzip_filename": "hvigor"
+                            "unzip_filename": "command-line-tools"
                         },
                         {
-                            "unzip_dir": "${code_dir}/prebuilts/tool/command-line-tools/6.x",
+                            "unzip_dir": "${code_dir}/prebuilts/hvigorw/6.0.0",
                             "remote_url": "/harmonyos/compiler/hvigor/6.0.0-release-patch-rc.2/command-line-tools.tar",
-                            "unzip_filename": "hvigor"
+                            "unzip_filename": "command-line-tools"
                         },
                         {
-                            "unzip_dir": "${code_dir}/prebuilts/tool/command-line-tools/26.x",
+                            "unzip_dir": "${code_dir}/prebuilts/hvigorw/26.0.1",
                             "remote_url": "/harmonyos/compiler/hvigor/26.0.1.290/command-line-tools.tar",
-                            "unzip_filename": "hvigor"
+                            "unzip_filename": "command-line-tools"
                         },
                         {
-                            "unzip_dir": "${code_dir}/prebuilts/tool/command-line-tools/26.x.static",
-                            "remote_url": "/harmonyos/compiler/hvigor/7.26.0-ohosTest-1201/hvigor.zip",
-                            "unzip_filename": "hvigor"
+                            "unzip_dir": "${code_dir}/prebuilts/hvigorw/7.26.1.ats",
+                            "remote_url": "/harmonyos/compiler/hvigor/7.26.1.ats/7.26.1-ats-1221-01.zip",
+                            "unzip_filename": "command-line-tools"
                         }
                     ]
                 }
