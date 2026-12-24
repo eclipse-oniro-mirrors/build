@@ -106,9 +106,12 @@ def make_env(build_profile: str, cwd: str, ohpm_registry: str, options, hash_val
     print(f"[{hash_value}] build_profile:{build_profile}; cwd:{cwd}")
     cur_dir = os.getcwd()
     root_dir = get_root_dir()
-    ohpm_path = os.path.join(root_dir, "prebuilts/tool/command-line-tools/ohpm/bin/ohpm")
-    if not os.path.exists(ohpm_path):
-        ohpm_path = "ohpm"
+    ohpm_candidates = [
+        os.path.join(root_dir, "prebuilts/hvigorw/5.8.9/ohpm/bin/ohpm"),
+        os.path.join(root_dir, "prebuilts/hvigorw/ohpm/bin/ohpm"),
+        os.path.join(root_dir, "prebuilts/tool/command-line-tools/ohpm/bin/ohpm"),
+    ]
+    ohpm_path = next((p for p in ohpm_candidates if os.path.exists(p)), "ohpm")
     if options.ohpm_path:
         ohpm_path = os.path.join(root_dir, options.ohpm_path)
         print(f"[0/0] ohpm path is {ohpm_path}, exists: {os.path.exists(ohpm_path)}")
@@ -366,7 +369,9 @@ def build_hvigor_cmd(cwd: str, model_version: str, options, hash_val: str):
         if hvigor_home_config:
             hvigor_home = os.path.join(os.path.dirname(prebuilts_home), hvigor_home_config)
         else:
-            hvigor_home = f"{prebuilts_home}/tool/command-line-tools"
+            hvigor_home = os.path.join(prebuilts_home, "hvigorw", "5.8.9")
+            if not os.path.exists(hvigor_home):
+                hvigor_home = os.path.join(prebuilts_home, "hvigorw")
         cmd.extend([f'{hvigor_home}/bin/hvigorw'])
 
     else:

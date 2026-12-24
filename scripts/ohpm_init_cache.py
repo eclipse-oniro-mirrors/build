@@ -196,7 +196,9 @@ def tool_roots(root):
     if not node or not npm:
         raise ValueError('Node/npm is missing')
     roots = {'node': Path(node).resolve(strict=True), 'npm': npm_root(Path(npm)),
-             'ohpm': root / 'prebuilts/tool/command-line-tools/ohpm',
+             'ohpm': (root / 'prebuilts/hvigorw/5.8.9/ohpm') if (root / 'prebuilts/hvigorw/5.8.9/ohpm').exists()
+                      else ((root / 'prebuilts/hvigorw/ohpm') if (root / 'prebuilts/hvigorw/ohpm').exists()
+                            else (root / 'prebuilts/tool/command-line-tools/ohpm')),
              'entry': root / 'build/build_scripts/build.sh', 'helper': Path(__file__)}
     return roots
 
