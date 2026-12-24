@@ -77,11 +77,14 @@ post-build analysis, not the compiler's dependency tracking.
 Before the preloader, loader or GN can rewrite imported build metadata, the
 entry script first reads the product feature. Only enabled products check their
 actual output folder/incremental_workspace.json (see Product opt-in below).
-Every successful Ninja target build records source input digests, nanosecond
-timestamps, executable bits, tool identities, the original logical root and
-build time. This includes a first build without out/, the default `images`,
-explicit `make_all`, component targets and multiple targets. Generate-only,
-dry-run and failed builds do not publish a successful baseline.
+A successful Ninja target build publishes a baseline when it starts without
+one, or when it runs in s relocated or copied workspace directory, and records
+source input digests, nanosecond timestamps, executable bits, tool identities,
+the original logical root and build time. This includes a first build without
+out/, the default `images`, explicit `make_all`, component targets and multiple
+targets. Source edits in the same workspace directory and no-op or PR-triggered
+incremental builds keep the existing baseline and do not publish the next one.
+Generate-only, dry-run and failed builds do not publish a successful baseline.
 
 HB waits synchronously for baseline collection at the end of the successful
 build, after post-target OSKM/LSP, post-build work, monitoring and configuration
@@ -196,6 +199,18 @@ and post-build steps have completed, before recording the workspace baseline.
 That duration excludes baseline finalization. HB still waits synchronously for
 the baseline to finish before returning to `build.sh`; a baseline failure makes
 the command fail even after the artifact-completion messages were printed.
+
+In addition to the automatic policy above (an unchanged workspace directory
+keeps its existing baseline), `--no-incremental-baseline` skips the
+finalization explicitly. It serves one-shot CI workspaces whose artifacts are
+never reused, including relocated or per-job copies of the delivered
+workspace where the automatic policy would still seal a fresh baseline. HB
+then returns right after the artifact-completion messages without re-sealing
+the baseline, refreshing the manifest or writing restore state. Entry-time
+restore and path mapping are unaffected, so the delivered baseline still
+accelerates the build itself. Leave the option off for workspaces whose
+output will be reused, and for a stable-directory workspace whose baseline
+must stay fresh for later delivery.
 
 The mechanism does not rewrite compiler commands, Ninja command hashes,
 binary dependency databases, public GN defaults or __FILE__ expansion. It

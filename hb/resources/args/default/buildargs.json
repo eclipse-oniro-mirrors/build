@@ -456,6 +456,16 @@
     "resolve_function": "resolve_build_only_gn",
     "testFunction": "testBuildOnlyGn"
   },
+  "no_incremental_baseline": {
+    "arg_name": "--no-incremental-baseline",
+    "argDefault": false,
+    "arg_help": "Default:False. Help:Skip re-sealing the incremental workspace baseline after a successful build (for one-shot CI builds)",
+    "arg_phase": "postbuild",
+    "arg_type": "bool",
+    "arg_attribute": {},
+    "resolve_function": "resolve_no_incremental_baseline",
+    "testFunction": "testNoIncrementalBaseline"
+  },
   "build_variant": {
     "arg_name": "--build-variant",
     "argDefault": "root",
