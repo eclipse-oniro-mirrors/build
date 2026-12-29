@@ -13,7 +13,7 @@
 
 # OHOS version
 declare_args() {
-  sdk_version = "6.1.0.63"
+  sdk_version = "6.1.0.64"
   api_version = "23"
 
   # Release type, optional values: Betax, RCx...
