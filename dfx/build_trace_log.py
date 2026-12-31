@@ -556,7 +556,7 @@ def process_build_trace_log(log_dir=None, output_format='text', log_file=None):
                 or default_output_dir
             )
             json_file_path = output_dir / f"build_trace_result_{timestamp}.json"
-            with os.fdopen(os.open(json_file_path, os.O_CREAT | os.O_WRONLY | os.O_TRUNC, 0o644), 'w', encoding='utf-8') as f:
+            with os.fdopen(os.open(json_file_path, os.O_CREAT | os.O_WRONLY | os.O_TRUNC, 0o600), 'w', encoding='utf-8') as f:
                 json.dump(result_dict, f, ensure_ascii=False, indent=2, default=str)
 
             dfx_info(f"JSON result saved to: {json_file_path}")
